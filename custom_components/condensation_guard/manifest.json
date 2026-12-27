@@ -1,0 +1,14 @@
+{
+  "domain": "condensation_guard",
+  "name": "Condensation Guard",
+  "categories": ["sensors.temperature_humidity"],
+  "codeowners": ["@open-supporterAC"],
+  "config_flow": true,
+  "documentation": "https://github.com/open-supporterAC/Condensation-Guard",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/open-supporterAC/Condensation-Guard/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,152 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Outdoor sensors",
+        "data": {
+          "outdoor_temperature": "Outdoor temperature",
+          "outdoor_humidity": "Outdoor relative humidity"
+        },
+        "data_description": {
+          "outdoor_temperature": "Outdoor temperature sensor, preferably in the shade.",
+          "outdoor_humidity": "Relative humidity sensor at the same place."
+        }
+      },
+      "reconfigure": {
+        "title": "Change outdoor sensors",
+        "data": {
+          "outdoor_temperature": "Outdoor temperature",
+          "outdoor_humidity": "Outdoor relative humidity"
+        },
+        "data_description": {
+          "outdoor_temperature": "Outdoor temperature sensor, preferably in the shade.",
+          "outdoor_humidity": "Relative humidity sensor at the same place."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Condensation Guard is already set up.",
+      "reconfigure_successful": "The outdoor sensors were updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Thresholds for all rooms",
+        "data": {
+          "min_margin": "Recommend ventilating below condensation margin",
+          "max_humidity": "Recommend ventilating above relative humidity",
+          "min_drying": "Outdoor air must be absolutely drier by"
+        },
+        "data_description": {
+          "min_margin": "Distance of the coldest spot to the dew point. A higher value warns earlier.",
+          "max_humidity": "Above this room humidity, ventilation is recommended even without a condensation risk.",
+          "min_drying": "How much less water the outdoor air must contain for ventilation to help."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Room",
+      "initiate_flow": {
+        "user": "Add room",
+        "reconfigure": "Edit room"
+      },
+      "step": {
+        "user": {
+          "title": "Add room",
+          "data": {
+            "name": "Room name",
+            "temperature": "Temperature",
+            "humidity": "Relative humidity",
+            "window": "Window contact (optional)",
+            "factor_preset": "Window/insulation factor",
+            "factor_custom": "Custom factor",
+            "min_margin": "Recommend ventilating below condensation margin",
+            "max_humidity": "Recommend ventilating above relative humidity"
+          },
+          "data_description": {
+            "temperature": "Temperature sensor in the room.",
+            "humidity": "Humidity sensor in the room, ideally the same device as for the temperature.",
+            "window": "While the window is open, the room climate shows “Ventilating”.",
+            "factor_preset": "How well the windows and the building are insulated. Lower is better, like a U-value.",
+            "factor_custom": "Only for “Custom value”. Lower is better, like a U-value.",
+            "min_margin": "Leave empty to use the global value.",
+            "max_humidity": "Leave empty to use the global value."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit room",
+          "data": {
+            "name": "Room name",
+            "temperature": "Temperature",
+            "humidity": "Relative humidity",
+            "window": "Window contact (optional)",
+            "factor_preset": "Window/insulation factor",
+            "factor_custom": "Custom factor",
+            "min_margin": "Recommend ventilating below condensation margin",
+            "max_humidity": "Recommend ventilating above relative humidity"
+          },
+          "data_description": {
+            "temperature": "Temperature sensor in the room.",
+            "humidity": "Humidity sensor in the room, ideally the same device as for the temperature.",
+            "window": "While the window is open, the room climate shows “Ventilating”.",
+            "factor_preset": "How well the windows and the building are insulated. Lower is better, like a U-value.",
+            "factor_custom": "Only for “Custom value”. Lower is better, like a U-value.",
+            "min_margin": "Leave empty to use the global value.",
+            "max_humidity": "Leave empty to use the global value."
+          }
+        }
+      },
+      "error": {
+        "custom_factor_missing": "Please enter a custom factor."
+      },
+      "abort": {
+        "reconfigure_successful": "The room was updated."
+      }
+    }
+  },
+  "selector": {
+    "factor_preset": {
+      "options": {
+        "triple": "New building, triple glazing (0.25)",
+        "double_new": "Renovated, newer double glazing (0.35)",
+        "double_old": "Older double glazing (0.50)",
+        "single": "Single glazing (0.70)",
+        "custom": "Custom value"
+      }
+    }
+  },
+  "device": {
+    "outdoor": {
+      "name": "Outdoor"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "room_climate": {
+        "name": "Room climate",
+        "state": {
+          "ok": "OK",
+          "ventilate": "Ventilation recommended",
+          "risk_ventilation_useless": "Condensation risk, ventilating will not help",
+          "humid_ventilation_useless": "Humidity high, ventilating will not help",
+          "condensation": "Condensation!",
+          "ventilating": "Ventilating"
+        }
+      },
+      "condensation_margin": {
+        "name": "Condensation margin"
+      },
+      "dew_point": {
+        "name": "Dew point"
+      }
+    },
+    "binary_sensor": {
+      "ventilation_helps": {
+        "name": "Ventilation worthwhile"
+      }
+    }
+  }
+}

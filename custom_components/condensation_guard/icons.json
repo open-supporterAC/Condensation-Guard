@@ -1,0 +1,27 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "ventilation_helps": {
+        "default": "mdi:window-open-variant"
+      }
+    },
+    "sensor": {
+      "condensation_margin": {
+        "default": "mdi:thermometer-water"
+      },
+      "dew_point": {
+        "default": "mdi:water-thermometer"
+      },
+      "room_climate": {
+        "default": "mdi:home-thermometer",
+        "state": {
+          "condensation": "mdi:water-alert",
+          "humid_ventilation_useless": "mdi:water-percent-alert",
+          "risk_ventilation_useless": "mdi:water-percent-alert",
+          "ventilate": "mdi:window-open-variant",
+          "ventilating": "mdi:weather-windy"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Außensensoren",
+        "data": {
+          "outdoor_temperature": "Außentemperatur",
+          "outdoor_humidity": "Außenfeuchte (relativ)"
+        },
+        "data_description": {
+          "outdoor_temperature": "Sensor für die Außentemperatur, möglichst im Schatten.",
+          "outdoor_humidity": "Sensor für die relative Feuchte am selben Ort."
+        }
+      },
+      "reconfigure": {
+        "title": "Außensensoren ändern",
+        "data": {
+          "outdoor_temperature": "Außentemperatur",
+          "outdoor_humidity": "Außenfeuchte (relativ)"
+        },
+        "data_description": {
+          "outdoor_temperature": "Sensor für die Außentemperatur, möglichst im Schatten.",
+          "outdoor_humidity": "Sensor für die relative Feuchte am selben Ort."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Condensation Guard ist bereits eingerichtet.",
+      "reconfigure_successful": "Die Außensensoren wurden geändert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Schwellen für alle Räume",
+        "data": {
+          "min_margin": "Lüften empfehlen unter Kondensationsabstand",
+          "max_humidity": "Lüften empfehlen über relativer Feuchte",
+          "min_drying": "Außenluft muss absolut trockener sein um"
+        },
+        "data_description": {
+          "min_margin": "Abstand der kältesten Stelle zum Taupunkt. Größer warnt früher.",
+          "max_humidity": "Ab dieser Raumfeuchte wird Lüften empfohlen, auch ohne Kondensationsgefahr.",
+          "min_drying": "So viel weniger Wasser muss die Außenluft enthalten, damit Lüften hilft."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Raum",
+      "initiate_flow": {
+        "user": "Raum hinzufügen",
+        "reconfigure": "Raum ändern"
+      },
+      "step": {
+        "user": {
+          "title": "Raum hinzufügen",
+          "data": {
+            "name": "Name des Raums",
+            "temperature": "Temperatur",
+            "humidity": "Relative Luftfeuchtigkeit",
+            "window": "Fensterkontakt (optional)",
+            "factor_preset": "Fenster-/Dämmfaktor",
+            "factor_custom": "Eigener Faktor",
+            "min_margin": "Lüften empfehlen unter Kondensationsabstand",
+            "max_humidity": "Lüften empfehlen über relativer Feuchte"
+          },
+          "data_description": {
+            "temperature": "Temperatursensor im Raum.",
+            "humidity": "Feuchtesensor im Raum, am besten derselbe wie für die Temperatur.",
+            "window": "Bei offenem Fenster zeigt das Raumklima „Lüftet gerade“.",
+            "factor_preset": "Wie gut Fenster und Gebäudehülle dämmen. Kleiner ist besser, wie beim U-Wert.",
+            "factor_custom": "Nur bei „Eigener Wert“. Kleiner ist besser, wie beim U-Wert.",
+            "min_margin": "Leer lassen, um den globalen Wert zu verwenden.",
+            "max_humidity": "Leer lassen, um den globalen Wert zu verwenden."
+          }
+        },
+        "reconfigure": {
+          "title": "Raum ändern",
+          "data": {
+            "name": "Name des Raums",
+            "temperature": "Temperatur",
+            "humidity": "Relative Luftfeuchtigkeit",
+            "window": "Fensterkontakt (optional)",
+            "factor_preset": "Fenster-/Dämmfaktor",
+            "factor_custom": "Eigener Faktor",
+            "min_margin": "Lüften empfehlen unter Kondensationsabstand",
+            "max_humidity": "Lüften empfehlen über relativer Feuchte"
+          },
+          "data_description": {
+            "temperature": "Temperatursensor im Raum.",
+            "humidity": "Feuchtesensor im Raum, am besten derselbe wie für die Temperatur.",
+            "window": "Bei offenem Fenster zeigt das Raumklima „Lüftet gerade“.",
+            "factor_preset": "Wie gut Fenster und Gebäudehülle dämmen. Kleiner ist besser, wie beim U-Wert.",
+            "factor_custom": "Nur bei „Eigener Wert“. Kleiner ist besser, wie beim U-Wert.",
+            "min_margin": "Leer lassen, um den globalen Wert zu verwenden.",
+            "max_humidity": "Leer lassen, um den globalen Wert zu verwenden."
+          }
+        }
+      },
+      "error": {
+        "custom_factor_missing": "Bitte einen eigenen Faktor eintragen."
+      },
+      "abort": {
+        "reconfigure_successful": "Der Raum wurde geändert."
+      }
+    }
+  },
+  "selector": {
+    "factor_preset": {
+      "options": {
+        "triple": "Neubau, 3-fach verglast (0,25)",
+        "double_new": "Saniert, neueres 2-fach (0,35)",
+        "double_old": "Älteres Isolierglas (0,50)",
+        "single": "Einfachglas (0,70)",
+        "custom": "Eigener Wert"
+      }
+    }
+  },
+  "device": {
+    "outdoor": {
+      "name": "Außen"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "room_climate": {
+        "name": "Raumklima",
+        "state": {
+          "ok": "OK",
+          "ventilate": "Lüften empfohlen",
+          "risk_ventilation_useless": "Kondensationsgefahr, Lüften hilft nicht",
+          "humid_ventilation_useless": "Feuchte hoch, Lüften hilft nicht",
+          "condensation": "Kondensation!",
+          "ventilating": "Lüftet gerade"
+        }
+      },
+      "condensation_margin": {
+        "name": "Kondensationsabstand"
+      },
+      "dew_point": {
+        "name": "Taupunkt"
+      }
+    },
+    "binary_sensor": {
+      "ventilation_helps": {
+        "name": "Lüften lohnt sich"
+      }
+    }
+  }
+}
