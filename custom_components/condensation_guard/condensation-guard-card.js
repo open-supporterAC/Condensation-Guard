@@ -167,7 +167,10 @@ if (!customElements.get(TYPE)) {
   window.customCards.push({
     type: TYPE,
     name: "Condensation Guard",
-    description: texts(document.documentElement.lang).description,
+    // Read when the picker opens: the language is not known yet while this file loads
+    get description() {
+      return texts(document.documentElement.lang).description;
+    },
     preview: true,
     documentationURL: "https://github.com/open-supporterAC/Condensation-Guard",
     getEntitySuggestion: (hass, entityId) => {

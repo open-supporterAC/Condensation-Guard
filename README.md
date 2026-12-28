@@ -57,7 +57,7 @@ Home Assistant asks for an area after each step. It can make the area part of th
 ## Dashboard card
 
 1. After installation and restart, reload the page in your browser.
-2. Edit your dashboard, select **Add card** and search for **Condensation Guard**.
+2. Edit your dashboard, add a card, open the tab for all cards and search for **Condensation Guard**.
 3. Select the room.
 
 The card shows the assessment, the condensation margin and the dew point, plus temperature, relative and absolute humidity for indoors and outdoors. The gauge colors follow your settings.
@@ -157,7 +157,7 @@ Home Assistant fragt nach jedem Schritt nach einem Bereich. Der Bereich kann Tei
 ### Dashboard-Karte
 
 1. Lade nach Installation und Neustart die Seite im Browser neu.
-2. Bearbeite dein Dashboard, wähle **Karte hinzufügen** und suche **Condensation Guard**.
+2. Bearbeite dein Dashboard, füge eine Karte hinzu, öffne **Nach Karte** und suche **Condensation Guard**.
 3. Wähle den Raum.
 
 Die Karte zeigt Bewertung, Kondensationsabstand und Taupunkt sowie Temperatur, relative und absolute Feuchte für innen und außen. Die Farben der Messuhr folgen deinen Einstellungen.
