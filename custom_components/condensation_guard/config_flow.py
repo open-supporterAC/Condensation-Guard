@@ -17,14 +17,14 @@ from homeassistant.helpers import selector
 
 from .calc import Thresholds
 from .const import (
+    CONF_FACTOR_CUSTOM,
+    CONF_FACTOR_PRESET,
     CONF_HUMIDITY,
     CONF_MAX_HUMIDITY,
     CONF_MIN_DRYING,
     CONF_MIN_MARGIN,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
-    CONF_FACTOR_CUSTOM,
-    CONF_FACTOR_PRESET,
     CONF_TEMPERATURE,
     CONF_WINDOW,
     DEFAULT_FACTOR_PRESET,
@@ -159,9 +159,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         errors = _validate(user_input)
         if user_input is not None and not errors:
             data = dict(user_input)
-            return self.async_update_and_abort(
-                self._get_entry(), subentry, title=data.pop(CONF_NAME), data=data
-            )
+            return self.async_update_and_abort(self._get_entry(), subentry, title=data.pop(CONF_NAME), data=data)
         suggested = user_input or {**subentry.data, CONF_NAME: subentry.title}
         return self.async_show_form(
             step_id="reconfigure",

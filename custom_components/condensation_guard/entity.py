@@ -13,14 +13,14 @@ from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .calc import Thresholds
 from .const import (
+    CONF_FACTOR_CUSTOM,
+    CONF_FACTOR_PRESET,
     CONF_HUMIDITY,
     CONF_MAX_HUMIDITY,
     CONF_MIN_DRYING,
     CONF_MIN_MARGIN,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
-    CONF_FACTOR_CUSTOM,
-    CONF_FACTOR_PRESET,
     CONF_TEMPERATURE,
     CONF_WINDOW,
     DOMAIN,
@@ -83,10 +83,11 @@ class ClimateEntity(Entity):
         return value if math.isfinite(value) else None
 
     def _temperature(self, entity_id: str) -> float | None:
+        state = self.hass.states.get(entity_id)
         value = self._number(entity_id)
-        if value is None:
+        if state is None or value is None:
             return None
-        unit = self.hass.states.get(entity_id).attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+        unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
         if unit in (UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.KELVIN):
             return TemperatureConverter.convert(value, unit, UnitOfTemperature.CELSIUS)
         return value

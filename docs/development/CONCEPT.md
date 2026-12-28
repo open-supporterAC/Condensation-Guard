@@ -12,45 +12,45 @@ Stand 27.12.2026. Home-Assistant-Integration, die das Raumklima überwacht, mit 
 
 ## Begriffe
 
-| Begriff | Bedeutung |
-|---|---|
-| Kondensationsabstand (K) | Temperatur der kältesten Stelle minus Taupunkt innen |
-| Fenster-/Dämmfaktor | Isolierung von Gebäudehülle und Fenster, kleiner ist besser (wie beim U-Wert) |
+| Begriff                  | Bedeutung                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| Kondensationsabstand (K) | Temperatur der kältesten Stelle minus Taupunkt innen                          |
+| Fenster-/Dämmfaktor      | Isolierung von Gebäudehülle und Fenster, kleiner ist besser (wie beim U-Wert) |
 
 Berechnung: `Oberfläche = Ti − Faktor × (Ti − Ta)`, höchstens Ti, `Kondensationsabstand = Oberfläche − Taupunkt innen`.
 In der Praxis haben sich bei älterem Isolierglas je nach Raum 0,40 bis 0,50 bewährt.
 
 Vorauswahl (grobe Startwerte, nicht aus einer Norm):
 
-| Fenster | Fenster-/Dämmfaktor |
-|---|---|
-| Neubau, 3-fach verglast | 0,25 |
-| saniert, neueres 2-fach | 0,35 |
-| älteres Isolierglas | 0,50 |
-| Einfachglas | 0,70 |
+| Fenster                 | Fenster-/Dämmfaktor |
+| ----------------------- | ------------------- |
+| Neubau, 3-fach verglast | 0,25                |
+| saniert, neueres 2-fach | 0,35                |
+| älteres Isolierglas     | 0,50                |
+| Einfachglas             | 0,70                |
 
 ## Bewertung je Raum
 
 Die erste zutreffende Zeile gilt.
 
-| Zustand | Bedingung |
-|---|---|
-| Lüftet gerade / Fenster schließen | Fenster offen (Kriterien zum Schließen noch festzulegen) |
-| Kondensation | Kondensationsabstand ≤ 0 K |
-| Lüften empfohlen | Abstand unter Schwelle oder Feuchte über Schwelle, außen absolut trockener |
-| Kondensationsgefahr, Lüften hilft nicht | Abstand unter Schwelle, außen nicht trockener |
-| Feuchte hoch, Lüften hilft nicht | nur Feuchte über Schwelle, außen nicht trockener (typisch im Sommer) |
-| OK | sonst |
+| Zustand                                 | Bedingung                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| Lüftet gerade / Fenster schließen       | Fenster offen (Kriterien zum Schließen noch festzulegen)                   |
+| Kondensation                            | Kondensationsabstand ≤ 0 K                                                 |
+| Lüften empfohlen                        | Abstand unter Schwelle oder Feuchte über Schwelle, außen absolut trockener |
+| Kondensationsgefahr, Lüften hilft nicht | Abstand unter Schwelle, außen nicht trockener                              |
+| Feuchte hoch, Lüften hilft nicht        | nur Feuchte über Schwelle, außen nicht trockener (typisch im Sommer)       |
+| OK                                      | sonst                                                                      |
 
 ## Schwellen
 
 Global einstellbar, je Raum überschreibbar.
 
-| Schwelle | Startwert |
-|---|---|
-| Kondensationsabstand für Lüftungsempfehlung | 2 K |
-| relative Feuchte | 55 % |
-| Außenluft absolut trockener um mindestens | 1 g/m³ |
+| Schwelle                                    | Startwert |
+| ------------------------------------------- | --------- |
+| Kondensationsabstand für Lüftungsempfehlung | 2 K       |
+| relative Feuchte                            | 55 %      |
+| Außenluft absolut trockener um mindestens   | 1 g/m³    |
 
 ## Entitäten je Raum
 

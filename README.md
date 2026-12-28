@@ -21,12 +21,12 @@ The integration only provides entities. It does not switch anything and does not
 
 One device for each room:
 
-| Entity | Meaning |
-|---|---|
-| Room climate | The assessment, see below |
-| Condensation margin | Distance of the coldest spot to the dew point in K |
-| Dew point | Dew point of the room air |
-| Absolute humidity | Water content of the room air in g/m³ |
+| Entity                 | Meaning                                             |
+| ---------------------- | --------------------------------------------------- |
+| Room climate           | The assessment, see below                           |
+| Condensation margin    | Distance of the coldest spot to the dew point in K  |
+| Dew point              | Dew point of the room air                           |
+| Absolute humidity      | Water content of the room air in g/m³               |
 | Ventilation worthwhile | On if the outdoor air is drier. Disabled by default |
 
 An additional **Outdoor** device provides the dew point and absolute humidity of the outdoor air.
@@ -35,14 +35,14 @@ An additional **Outdoor** device provides the dew point and absolute humidity of
 
 The first matching state applies:
 
-| State | Value for automations | When |
-|---|---|---|
-| Ventilating | `ventilating` | The window is open |
-| Condensation! | `condensation` | The margin is 0 K or less |
-| Ventilation recommended | `ventilate` | The margin is too small or the humidity too high, and the outdoor air is drier |
-| Condensation risk, ventilating will not help | `risk_ventilation_useless` | The margin is too small, but the outdoor air is not drier |
-| Humidity high, ventilating will not help | `humid_ventilation_useless` | Only the humidity is too high, and the outdoor air is not drier |
-| OK | `ok` | Otherwise |
+| State                                        | Value for automations       | When                                                                           |
+| -------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------ |
+| Ventilating                                  | `ventilating`               | The window is open                                                             |
+| Condensation!                                | `condensation`              | The margin is 0 K or less                                                      |
+| Ventilation recommended                      | `ventilate`                 | The margin is too small or the humidity too high, and the outdoor air is drier |
+| Condensation risk, ventilating will not help | `risk_ventilation_useless`  | The margin is too small, but the outdoor air is not drier                      |
+| Humidity high, ventilating will not help     | `humid_ventilation_useless` | Only the humidity is too high, and the outdoor air is not drier                |
+| OK                                           | `ok`                        | Otherwise                                                                      |
 
 ## Installation
 
@@ -58,22 +58,22 @@ The first matching state applies:
 
 **All rooms** (options of the integration):
 
-| Threshold | Default |
-|---|---|
-| Recommend ventilating below this condensation margin | 2 K |
-| Recommend ventilating above this relative humidity | 55 % |
-| Outdoor air must be absolutely drier by | 1 g/m³ |
+| Threshold                                            | Default |
+| ---------------------------------------------------- | ------- |
+| Recommend ventilating below this condensation margin | 2 K     |
+| Recommend ventilating above this relative humidity   | 55 %    |
+| Outdoor air must be absolutely drier by              | 1 g/m³  |
 
 ### Window/insulation factor
 
 The factor describes how cold the coldest spot gets. Lower is better, like a U-value. 0 means as warm as the room, 1 as cold as outside.
 
-| Window | Starting value |
-|---|---|
-| New building, triple glazing | 0.25 |
-| Renovated, newer double glazing | 0.35 |
-| Older double glazing | 0.50 |
-| Single glazing | 0.70 |
+| Window                          | Starting value |
+| ------------------------------- | -------------- |
+| New building, triple glazing    | 0.25           |
+| Renovated, newer double glazing | 0.35           |
+| Older double glazing            | 0.50           |
+| Single glazing                  | 0.70           |
 
 These are rough starting values. To calibrate, watch the window: at the moment it starts to fog up, the margin should be about 0 K. If it is still clearly above 0 K, increase the factor. If it is below 0 K while the window is dry, decrease it.
 
@@ -107,13 +107,13 @@ Die Integration liefert nur Entitäten. Sie schaltet nichts und verschickt keine
 
 Ein Gerät je Raum:
 
-| Entität | Bedeutung |
-|---|---|
-| Raumklima | die Bewertung, siehe unten |
-| Kondensationsabstand | Abstand der kältesten Stelle zum Taupunkt in K |
-| Taupunkt | Taupunkt der Raumluft |
-| Absolute Luftfeuchtigkeit | Wassergehalt der Raumluft in g/m³ |
-| Lüften lohnt sich | an, wenn die Außenluft trockener ist; standardmäßig deaktiviert |
+| Entität                   | Bedeutung                                                       |
+| ------------------------- | --------------------------------------------------------------- |
+| Raumklima                 | die Bewertung, siehe unten                                      |
+| Kondensationsabstand      | Abstand der kältesten Stelle zum Taupunkt in K                  |
+| Taupunkt                  | Taupunkt der Raumluft                                           |
+| Absolute Luftfeuchtigkeit | Wassergehalt der Raumluft in g/m³                               |
+| Lüften lohnt sich         | an, wenn die Außenluft trockener ist; standardmäßig deaktiviert |
 
 Dazu kommt das Gerät **Außen** mit Taupunkt und absoluter Feuchte der Außenluft.
 
@@ -123,16 +123,16 @@ Die Namen erscheinen in der Systemsprache von Home Assistant, die Zustände in d
 
 Der erste zutreffende Zustand gilt:
 
-| Zustand | Wert für Automationen | Wann |
-|---|---|---|
-| Lüftet gerade | `ventilating` | Fenster ist offen |
-| Kondensation! | `condensation` | Abstand 0 K oder weniger |
-| Lüften empfohlen | `ventilate` | Abstand zu klein oder Feuchte zu hoch, Außenluft ist trockener |
-| Kondensationsgefahr, Lüften hilft nicht | `risk_ventilation_useless` | Abstand zu klein, Außenluft ist nicht trockener |
-| Feuchte hoch, Lüften hilft nicht | `humid_ventilation_useless` | nur die Feuchte ist zu hoch, Außenluft ist nicht trockener |
-| OK | `ok` | sonst |
+| Zustand                                 | Wert für Automationen       | Wann                                                           |
+| --------------------------------------- | --------------------------- | -------------------------------------------------------------- |
+| Lüftet gerade                           | `ventilating`               | Fenster ist offen                                              |
+| Kondensation!                           | `condensation`              | Abstand 0 K oder weniger                                       |
+| Lüften empfohlen                        | `ventilate`                 | Abstand zu klein oder Feuchte zu hoch, Außenluft ist trockener |
+| Kondensationsgefahr, Lüften hilft nicht | `risk_ventilation_useless`  | Abstand zu klein, Außenluft ist nicht trockener                |
+| Feuchte hoch, Lüften hilft nicht        | `humid_ventilation_useless` | nur die Feuchte ist zu hoch, Außenluft ist nicht trockener     |
+| OK                                      | `ok`                        | sonst                                                          |
 
-### Installation
+### Integration installieren
 
 1. Füge im Marketplace (HACS) `https://github.com/open-supporterAC/Condensation-Guard` als benutzerdefiniertes Repository vom Typ **Integration** hinzu.
 2. Lade **Condensation Guard** herunter und starte Home Assistant neu.
@@ -146,22 +146,22 @@ Der erste zutreffende Zustand gilt:
 
 **Für alle Räume** (Optionen der Integration):
 
-| Schwelle | Startwert |
-|---|---|
-| Lüften empfehlen unter diesem Kondensationsabstand | 2 K |
-| Lüften empfehlen über dieser relativen Feuchte | 55 % |
-| Außenluft muss absolut trockener sein um | 1 g/m³ |
+| Schwelle                                           | Startwert |
+| -------------------------------------------------- | --------- |
+| Lüften empfehlen unter diesem Kondensationsabstand | 2 K       |
+| Lüften empfehlen über dieser relativen Feuchte     | 55 %      |
+| Außenluft muss absolut trockener sein um           | 1 g/m³    |
 
 #### Fenster-/Dämmfaktor
 
 Der Faktor beschreibt, wie kalt die kälteste Stelle wird. Kleiner ist besser, wie beim U-Wert. 0 bedeutet so warm wie der Raum, 1 so kalt wie draußen.
 
-| Fenster | Startwert |
-|---|---|
-| Neubau, 3-fach verglast | 0,25 |
-| Saniert, neueres 2-fach | 0,35 |
-| Älteres Isolierglas | 0,50 |
-| Einfachglas | 0,70 |
+| Fenster                 | Startwert |
+| ----------------------- | --------- |
+| Neubau, 3-fach verglast | 0,25      |
+| Saniert, neueres 2-fach | 0,35      |
+| Älteres Isolierglas     | 0,50      |
+| Einfachglas             | 0,70      |
 
 Das sind grobe Startwerte. Zum Einstellen beobachtest du das Fenster: Wenn es gerade anfängt zu beschlagen, sollte der Abstand etwa 0 K sein. Liegt er dann noch deutlich über 0 K, erhöhe den Faktor. Liegt er unter 0 K und das Fenster ist trocken, verringere ihn.
 
