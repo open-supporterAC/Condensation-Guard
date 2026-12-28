@@ -53,11 +53,11 @@ class CalcTest(unittest.TestCase):
 
         self.assertEqual(state(-1, window_open=True), calc.Assessment.VENTILATING)
         self.assertEqual(state(0, helps=False), calc.Assessment.CONDENSATION)
-        self.assertEqual(state(1.9), calc.Assessment.VENTILATE)
-        self.assertEqual(state(5, humidity=56), calc.Assessment.VENTILATE)
+        self.assertEqual(state(1.4), calc.Assessment.VENTILATE)
+        self.assertEqual(state(5, humidity=61), calc.Assessment.VENTILATE)
         self.assertEqual(state(1, helps=False), calc.Assessment.RISK_VENTILATION_USELESS)
-        self.assertEqual(state(5, humidity=60, helps=False), calc.Assessment.HUMID_VENTILATION_USELESS)
-        self.assertEqual(state(2, humidity=55), calc.Assessment.OK)
+        self.assertEqual(state(5, humidity=65, helps=False), calc.Assessment.HUMID_VENTILATION_USELESS)
+        self.assertEqual(state(1.5, humidity=60), calc.Assessment.OK)
 
 
 if __name__ == "__main__":

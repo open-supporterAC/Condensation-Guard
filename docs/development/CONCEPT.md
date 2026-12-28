@@ -48,8 +48,8 @@ Global einstellbar, je Raum überschreibbar.
 
 | Schwelle                                    | Startwert |
 | ------------------------------------------- | --------- |
-| Kondensationsabstand für Lüftungsempfehlung | 2 K       |
-| relative Feuchte                            | 55 %      |
+| Kondensationsabstand für Lüftungsempfehlung | 1,5 K     |
+| relative Feuchte                            | 60 %      |
 | Außenluft absolut trockener um mindestens   | 1 g/m³    |
 
 ## Entitäten je Raum
@@ -75,7 +75,9 @@ Außen einmalig: Taupunkt und absolute Feuchte.
 
 „Lüften lohnt sich“ steht nicht auf der Karte, das wäre neben der Bewertung doppelt.
 
-Beispiel mit Standardkarten für einen Raum „Schlafzimmer“. Die IDs der Integrations-Entitäten gelten bei Systemsprache Englisch und sind noch nicht geprüft.
+Temperatur und relative Feuchte kommen direkt von den eingebundenen Sensoren. Die Integration legt dafür keine eigenen Entitäten an.
+
+Beispiel mit Standardkarten für einen Raum „Schlafzimmer“, angezeigt und geprüft in Home Assistant 2026.12.3 (Desktop, Handybreite, dunkles Design). Die IDs der Integrations-Entitäten gelten, wenn der Raum bei Systemsprache Englisch angelegt wurde. Die Sensoren für Temperatur und Feuchte sind Platzhalter für die eigenen. `green` ist die Schwelle für den Kondensationsabstand und muss von Hand angepasst werden, wenn sie in der Integration geändert wird.
 
 ```yaml
 type: vertical-stack
@@ -92,7 +94,7 @@ cards:
     severity:
       red: -5
       yellow: 0
-      green: 2
+      green: 1.5
   - type: tile
     entity: sensor.schlafzimmer_dew_point
     name: Taupunkt

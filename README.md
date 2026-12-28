@@ -60,8 +60,8 @@ The first matching state applies:
 
 | Threshold                                            | Default |
 | ---------------------------------------------------- | ------- |
-| Recommend ventilating below this condensation margin | 2 K     |
-| Recommend ventilating above this relative humidity   | 55 %    |
+| Recommend ventilating below this condensation margin | 1.5 K   |
+| Recommend ventilating above this relative humidity   | 60 %    |
 | Outdoor air must be absolutely drier by              | 1 g/m³  |
 
 ### Window/insulation factor
@@ -148,8 +148,8 @@ Der erste zutreffende Zustand gilt:
 
 | Schwelle                                           | Startwert |
 | -------------------------------------------------- | --------- |
-| Lüften empfehlen unter diesem Kondensationsabstand | 2 K       |
-| Lüften empfehlen über dieser relativen Feuchte     | 55 %      |
+| Lüften empfehlen unter diesem Kondensationsabstand | 1,5 K     |
+| Lüften empfehlen über dieser relativen Feuchte     | 60 %      |
 | Außenluft muss absolut trockener sein um           | 1 g/m³    |
 
 #### Fenster-/Dämmfaktor

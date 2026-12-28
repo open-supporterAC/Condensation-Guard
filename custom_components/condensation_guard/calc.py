@@ -24,8 +24,8 @@ class Assessment(StrEnum):
 class Thresholds:
     """Limits that trigger a ventilation recommendation."""
 
-    min_margin: float = 2.0
-    max_humidity: float = 55.0
+    min_margin: float = 1.5
+    max_humidity: float = 60.0
     min_drying: float = 1.0
 
 
