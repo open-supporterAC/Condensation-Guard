@@ -80,7 +80,9 @@ def _room_schema() -> probatio.Schema:
             ),
             probatio.Required(CONF_GLAZING, default=DEFAULT_GLAZING): selector.SelectSelector(
                 selector.SelectSelectorConfig(
-                    options=[*GLAZING_U_VALUES, GLAZING_CUSTOM], translation_key=CONF_GLAZING
+                    options=[*GLAZING_U_VALUES, GLAZING_CUSTOM],
+                    translation_key=CONF_GLAZING,
+                    mode=selector.SelectSelectorMode.LIST,
                 )
             ),
             probatio.Optional(CONF_U_VALUE): _number(0.5, 6, 0.01, "W/(m²K)"),
