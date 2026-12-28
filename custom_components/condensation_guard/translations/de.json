@@ -3,6 +3,7 @@
     "step": {
       "user": {
         "title": "Außensensoren",
+        "description": "Wähle zuerst die Sensoren für draußen. Die Räume legst du danach an.",
         "data": {
           "outdoor_temperature": "Außentemperatur",
           "outdoor_humidity": "Außenfeuchte (relativ)"
@@ -23,6 +24,9 @@
           "outdoor_humidity": "Sensor für die relative Feuchte am selben Ort."
         }
       }
+    },
+    "create_entry": {
+      "default": "„Outdoor“ bzw. „Außen“ ist das Gerät für die Außenluft, kein Raum. Räume legst du danach auf der Seite der Integration mit „Raum hinzufügen“ an."
     },
     "abort": {
       "single_instance_allowed": "Condensation Guard ist bereits eingerichtet.",
@@ -61,8 +65,8 @@
             "temperature": "Temperatur",
             "humidity": "Relative Luftfeuchtigkeit",
             "window": "Fensterkontakt (optional)",
-            "factor_preset": "Fenster-/Dämmfaktor",
-            "factor_custom": "Eigener Faktor",
+            "glazing": "U-Wert des Fensters in W/(m²K)",
+            "u_value": "Eigener U-Wert (ersetzt die Auswahl)",
             "min_margin": "Lüften empfehlen unter Kondensationsabstand",
             "max_humidity": "Lüften empfehlen über relativer Feuchte"
           },
@@ -70,10 +74,8 @@
             "temperature": "Temperatursensor im Raum.",
             "humidity": "Feuchtesensor im Raum, am besten derselbe wie für die Temperatur.",
             "window": "Bei offenem Fenster zeigt das Raumklima „Lüftet gerade“.",
-            "factor_preset": "Wie gut Fenster und Gebäudehülle dämmen. Kleiner ist besser, wie beim U-Wert.",
-            "factor_custom": "Nur bei „Eigener Wert“. Kleiner ist besser, wie beim U-Wert.",
-            "min_margin": "Leer lassen, um den globalen Wert zu verwenden.",
-            "max_humidity": "Leer lassen, um den globalen Wert zu verwenden."
+            "min_margin": "Globaler Wert: {min_margin} K. Abstand in Kelvin (K) zur Kondensationsgrenze.",
+            "max_humidity": "Globaler Wert: {max_humidity} %. Grenze für die Lüftungsempfehlung, auch ohne Kondensationsgefahr."
           }
         },
         "reconfigure": {
@@ -83,8 +85,8 @@
             "temperature": "Temperatur",
             "humidity": "Relative Luftfeuchtigkeit",
             "window": "Fensterkontakt (optional)",
-            "factor_preset": "Fenster-/Dämmfaktor",
-            "factor_custom": "Eigener Faktor",
+            "glazing": "U-Wert des Fensters in W/(m²K)",
+            "u_value": "Eigener U-Wert (ersetzt die Auswahl)",
             "min_margin": "Lüften empfehlen unter Kondensationsabstand",
             "max_humidity": "Lüften empfehlen über relativer Feuchte"
           },
@@ -92,15 +94,10 @@
             "temperature": "Temperatursensor im Raum.",
             "humidity": "Feuchtesensor im Raum, am besten derselbe wie für die Temperatur.",
             "window": "Bei offenem Fenster zeigt das Raumklima „Lüftet gerade“.",
-            "factor_preset": "Wie gut Fenster und Gebäudehülle dämmen. Kleiner ist besser, wie beim U-Wert.",
-            "factor_custom": "Nur bei „Eigener Wert“. Kleiner ist besser, wie beim U-Wert.",
-            "min_margin": "Leer lassen, um den globalen Wert zu verwenden.",
-            "max_humidity": "Leer lassen, um den globalen Wert zu verwenden."
+            "min_margin": "Globaler Wert: {min_margin} K. Abstand in Kelvin (K) zur Kondensationsgrenze.",
+            "max_humidity": "Globaler Wert: {max_humidity} %. Grenze für die Lüftungsempfehlung, auch ohne Kondensationsgefahr."
           }
         }
-      },
-      "error": {
-        "custom_factor_missing": "Bitte einen eigenen Faktor eintragen."
       },
       "abort": {
         "reconfigure_successful": "Der Raum wurde geändert."
@@ -108,13 +105,13 @@
     }
   },
   "selector": {
-    "factor_preset": {
+    "glazing": {
       "options": {
-        "triple": "Neubau, 3-fach verglast (0,25)",
-        "double_new": "Saniert, neueres 2-fach (0,35)",
-        "double_old": "Älteres Isolierglas (0,50)",
-        "single": "Einfachglas (0,70)",
-        "custom": "Eigener Wert"
+        "triple": "1,1: Neubau, 3-fach verglast",
+        "double_new": "1,5: Neueres 2-fach-Wärmeschutzglas",
+        "double_1990s": "1,9: 2-fach-Wärmeschutzglas der 1990er",
+        "double_old": "2,7: Älteres Isolierglas",
+        "single": "5,0: Einfachglas"
       }
     }
   },

@@ -3,9 +3,11 @@
 import json
 from pathlib import Path
 from typing import Any
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
+from custom_components.condensation_guard import CARD_FILE, CARD_URL, async_setup
 from custom_components.condensation_guard.const import DOMAIN
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -19,7 +21,7 @@ ROOM = {
     "temperature": "sensor.in_t",
     "humidity": "sensor.in_h",
     "window": "binary_sensor.window",
-    "factor_preset": "double_old",
+    "glazing": "double_old",
 }
 CLIMATE = "sensor.bedroom_room_climate"
 MARGIN = "sensor.bedroom_condensation_margin"
@@ -64,7 +66,7 @@ async def entry(hass: HomeAssistant) -> ConfigEntry:
 
 async def test_setup_creates_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """The room and the outdoor device get their entities; one is disabled by default."""
-    assert float(_state(hass, MARGIN)) == pytest.approx(0.74, abs=0.05)
+    assert float(_state(hass, MARGIN)) == pytest.approx(0.54, abs=0.05)
     assert float(_state(hass, "sensor.bedroom_dew_point")) == pytest.approx(9.26, abs=0.05)
     assert float(_state(hass, "sensor.bedroom_absolute_humidity")) == pytest.approx(8.6, abs=0.1)
     assert float(_state(hass, "sensor.outdoor_dew_point")) == pytest.approx(-3.0, abs=0.2)
@@ -95,6 +97,28 @@ async def test_assessment(
     assert _state(hass, CLIMATE) == expected
 
 
+async def test_card_attributes(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """The dashboard card finds the source sensors and the threshold of the room."""
+    state = hass.states.get(CLIMATE)
+    assert state is not None
+    assert state.attributes["temperature_entity"] == "sensor.in_t"
+    assert state.attributes["humidity_entity"] == "sensor.in_h"
+    assert state.attributes["outdoor_temperature_entity"] == "sensor.out_t"
+    assert state.attributes["outdoor_humidity_entity"] == "sensor.out_h"
+    assert state.attributes["min_margin"] == 1.5
+
+
+async def test_card_is_registered(hass: HomeAssistant) -> None:
+    """The card file exists and is loaded by the frontend."""
+    hass.config.components.add("frontend")
+    hass.http = Mock(async_register_static_paths=AsyncMock())
+    with patch("custom_components.condensation_guard.add_extra_js_url") as add_url:
+        assert await async_setup(hass, {})
+    path = hass.http.async_register_static_paths.call_args.args[0][0]
+    assert (path.url_path, path.path) == (CARD_URL, str(CARD_FILE))
+    assert add_url.call_args.args[1].startswith(f"{CARD_URL}?v=")
+
+
 async def test_window_and_missing_sensor(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """An open window wins; a missing sensor makes the room unavailable until it returns."""
     hass.states.async_set("binary_sensor.window", "on")
@@ -108,22 +132,34 @@ async def test_window_and_missing_sensor(hass: HomeAssistant, entry: ConfigEntry
     assert _state(hass, CLIMATE) == "ok"
 
 
-async def test_custom_factor_and_room_threshold(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """A custom factor is required when selected, and changing a room keeps its entities."""
+async def test_own_u_value_and_room_threshold(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """An own U-value replaces the selection, and changing a room keeps its entities."""
     subentry_id = next(iter(entry.subentries))
     flow = await hass.config_entries.subentries.async_init(
         (entry.entry_id, "room"), context={"source": "reconfigure", "subentry_id": subentry_id}
     )
-    result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {**ROOM, "factor_preset": "custom"})
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"]
     result = await hass.config_entries.subentries.async_configure(
-        flow["flow_id"], {**ROOM, "factor_preset": "custom", "factor_custom": 0.4, "min_margin": 3}
+        flow["flow_id"], {**ROOM, "u_value": 2.0, "min_margin": 3}
     )
     assert result["type"] is FlowResultType.ABORT
     await hass.async_block_till_done()
-    assert float(_state(hass, MARGIN)) == pytest.approx(2.74, abs=0.05)
+    assert float(_state(hass, MARGIN)) == pytest.approx(2.68, abs=0.05)
     assert _state(hass, CLIMATE) == "ventilate"
+
+
+async def test_room_shows_and_follows_global_thresholds(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """The form shows the global values; saved unchanged, they are not stored in the room."""
+    flow = await hass.config_entries.subentries.async_init((entry.entry_id, "room"), context={"source": "user"})
+    suggested = {str(key): (key.description or {}).get("suggested_value") for key in flow["data_schema"].schema}
+    assert (suggested["min_margin"], suggested["max_humidity"]) == (1.5, 60)
+    assert flow["description_placeholders"] == {"min_margin": "1.5", "max_humidity": "60"}
+    await hass.config_entries.subentries.async_configure(
+        flow["flow_id"], {**ROOM, "name": "Office", "min_margin": 1.5, "max_humidity": 65}
+    )
+    await hass.async_block_till_done()
+    office = next(room for room in entry.subentries.values() if room.title == "Office")
+    assert "min_margin" not in office.data
+    assert office.data["max_humidity"] == 65
 
 
 async def test_options_and_unload(hass: HomeAssistant, entry: ConfigEntry) -> None:

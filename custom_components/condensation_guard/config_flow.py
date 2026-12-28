@@ -1,5 +1,6 @@
 """Config flow: outdoor sensors once, then one subentry per room."""
 
+from collections.abc import Mapping
 from typing import Any
 
 import probatio
@@ -17,8 +18,7 @@ from homeassistant.helpers import selector
 
 from .calc import Thresholds
 from .const import (
-    CONF_FACTOR_CUSTOM,
-    CONF_FACTOR_PRESET,
+    CONF_GLAZING,
     CONF_HUMIDITY,
     CONF_MAX_HUMIDITY,
     CONF_MIN_DRYING,
@@ -26,11 +26,11 @@ from .const import (
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_TEMPERATURE,
+    CONF_U_VALUE,
     CONF_WINDOW,
-    DEFAULT_FACTOR_PRESET,
+    DEFAULT_GLAZING,
     DOMAIN,
-    FACTOR_CUSTOM_PRESET,
-    FACTOR_PRESETS,
+    GLAZING_U_VALUES,
     SUBENTRY_ROOM,
 )
 
@@ -77,13 +77,10 @@ def _room_schema() -> probatio.Schema:
             probatio.Optional(CONF_WINDOW): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="binary_sensor")
             ),
-            probatio.Required(CONF_FACTOR_PRESET, default=DEFAULT_FACTOR_PRESET): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[*FACTOR_PRESETS, FACTOR_CUSTOM_PRESET],
-                    translation_key=CONF_FACTOR_PRESET,
-                )
+            probatio.Required(CONF_GLAZING, default=DEFAULT_GLAZING): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=list(GLAZING_U_VALUES), translation_key=CONF_GLAZING)
             ),
-            probatio.Optional(CONF_FACTOR_CUSTOM): _number(0.05, 0.95, 0.01),
+            probatio.Optional(CONF_U_VALUE): _number(0.5, 6, 0.01, "W/(m²K)"),
             probatio.Optional(CONF_MIN_MARGIN): _number(0, 10, 0.1, "K"),
             probatio.Optional(CONF_MAX_HUMIDITY): _number(30, 90, 1, "%"),
         }
@@ -143,36 +140,37 @@ class RoomSubentryFlow(ConfigSubentryFlow):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Add a room."""
-        errors = _validate(user_input)
-        if user_input is not None and not errors:
-            data = dict(user_input)
+        if user_input is not None:
+            data = self._without_global_values(user_input)
             return self.async_create_entry(title=data.pop(CONF_NAME), data=data)
-        return self.async_show_form(
-            step_id="user",
-            data_schema=self.add_suggested_values_to_schema(_room_schema(), user_input or {}),
-            errors=errors,
-        )
+        return self._show_room_form("user", {})
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Change an existing room."""
         subentry = self._get_reconfigure_subentry()
-        errors = _validate(user_input)
-        if user_input is not None and not errors:
-            data = dict(user_input)
+        if user_input is not None:
+            data = self._without_global_values(user_input)
             return self.async_update_and_abort(self._get_entry(), subentry, title=data.pop(CONF_NAME), data=data)
-        suggested = user_input or {**subentry.data, CONF_NAME: subentry.title}
+        return self._show_room_form("reconfigure", {**subentry.data, CONF_NAME: subentry.title})
+
+    def _show_room_form(self, step_id: str, suggested: Mapping[str, Any]) -> SubentryFlowResult:
+        """Show the form, with the global thresholds where the room has none of its own."""
+        thresholds = self._global_thresholds()
         return self.async_show_form(
-            step_id="reconfigure",
-            data_schema=self.add_suggested_values_to_schema(_room_schema(), suggested),
-            errors=errors,
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(_room_schema(), {**thresholds, **suggested}),
+            description_placeholders={key: f"{value:g}" for key, value in thresholds.items()},
         )
 
+    def _global_thresholds(self) -> dict[str, float]:
+        defaults = Thresholds()
+        options = self._get_entry().options
+        return {
+            CONF_MIN_MARGIN: options.get(CONF_MIN_MARGIN, defaults.min_margin),
+            CONF_MAX_HUMIDITY: options.get(CONF_MAX_HUMIDITY, defaults.max_humidity),
+        }
 
-def _validate(user_input: dict[str, Any] | None) -> dict[str, str]:
-    if (
-        user_input is not None
-        and user_input[CONF_FACTOR_PRESET] == FACTOR_CUSTOM_PRESET
-        and user_input.get(CONF_FACTOR_CUSTOM) is None
-    ):
-        return {CONF_FACTOR_CUSTOM: "custom_factor_missing"}
-    return {}
+    def _without_global_values(self, user_input: dict[str, Any]) -> dict[str, Any]:
+        """Leave out thresholds equal to the global ones, so the room follows later global changes."""
+        thresholds = self._global_thresholds()
+        return {key: value for key, value in user_input.items() if thresholds.get(key) != value}

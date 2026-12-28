@@ -7,7 +7,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .calc import Assessment, absolute_humidity, assess, condensation_margin, dew_point, ventilation_helps
-from .const import SUBENTRY_ROOM
+from .const import (
+    CONF_HUMIDITY,
+    CONF_MIN_MARGIN,
+    CONF_OUTDOOR_HUMIDITY,
+    CONF_OUTDOOR_TEMPERATURE,
+    CONF_TEMPERATURE,
+    SUBENTRY_ROOM,
+)
 from .entity import ClimateEntity
 
 PARALLEL_UPDATES = 0
@@ -97,10 +104,27 @@ class RoomClimateSensor(ClimateEntity, SensorEntity):
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = [state.value for state in Assessment]
+    # Settings for the dashboard card, not worth a history
+    _unrecorded_attributes = frozenset(
+        {
+            "temperature_entity",
+            "humidity_entity",
+            "outdoor_temperature_entity",
+            "outdoor_humidity_entity",
+            CONF_MIN_MARGIN,
+        }
+    )
 
     def __init__(self, entry: ConfigEntry, room: ConfigSubentry) -> None:
         """Initialize the sensor."""
         super().__init__(entry, room, "room_climate")
+        self._attr_extra_state_attributes = {
+            "temperature_entity": self._room[CONF_TEMPERATURE],
+            "humidity_entity": self._room[CONF_HUMIDITY],
+            "outdoor_temperature_entity": self._settings[CONF_OUTDOOR_TEMPERATURE],
+            "outdoor_humidity_entity": self._settings[CONF_OUTDOOR_HUMIDITY],
+            CONF_MIN_MARGIN: self._thresholds.min_margin,
+        }
 
     def _update(self) -> None:
         indoor, outdoor = self._indoor(), self._outdoor()

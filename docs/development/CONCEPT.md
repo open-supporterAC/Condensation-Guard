@@ -8,26 +8,21 @@ Stand 27.12.2026. Home-Assistant-Integration, die das Raumklima überwacht, mit 
 ## Einrichtung
 
 - Einmalig: Außentemperatur und relative Außenfeuchte.
-- Je Raum: Temperatur, relative Feuchte, optional Fensterkontakt, Fenster-/Dämmfaktor, Schwellen.
+- Je Raum: Temperatur, relative Feuchte, optional Fensterkontakt, U-Wert des Fensters, Schwellen.
 
 ## Begriffe
 
-| Begriff                  | Bedeutung                                                                     |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| Kondensationsabstand (K) | Temperatur der kältesten Stelle minus Taupunkt innen                          |
-| Fenster-/Dämmfaktor      | Isolierung von Gebäudehülle und Fenster, kleiner ist besser (wie beim U-Wert) |
+| Begriff                  | Bedeutung                                              |
+| ------------------------ | ------------------------------------------------------ |
+| Kondensationsabstand (K) | Temperatur der kältesten Stelle minus Taupunkt innen   |
+| Faktor                   | nur intern, wird aus dem U-Wert des Fensters berechnet |
 
 Berechnung: `Oberfläche = Ti − Faktor × (Ti − Ta)`, höchstens Ti, `Kondensationsabstand = Oberfläche − Taupunkt innen`.
 In der Praxis haben sich bei älterem Isolierglas je nach Raum 0,40 bis 0,50 bewährt.
 
-Vorauswahl (grobe Startwerte, nicht aus einer Norm):
+Der Nutzer wählt einen typischen U-Wert (1,1 / 1,5 / 1,9 / 2,7 / 5,0) oder trägt einen eigenen ein, der die Auswahl ersetzt. Der Faktor erscheint nicht in der Oberfläche.
 
-| Fenster                 | Fenster-/Dämmfaktor |
-| ----------------------- | ------------------- |
-| Neubau, 3-fach verglast | 0,25                |
-| saniert, neueres 2-fach | 0,35                |
-| älteres Isolierglas     | 0,50                |
-| Einfachglas             | 0,70                |
+`Faktor = 0,25 / (1 / U + 0,12)`: Der U-Wert enthält innen einen Wärmeübergangswiderstand von 0,13 m²K/W (Scheibenmitte). Für den kälteren Rand wird stattdessen mit 0,25 m²K/W gerechnet. Die bewährten 0,40 bis 0,50 entsprechen U-Werten von etwa 2,0 bis 2,6.
 
 ## Bewertung je Raum
 
@@ -44,7 +39,7 @@ Die erste zutreffende Zeile gilt.
 
 ## Schwellen
 
-Global einstellbar, je Raum überschreibbar.
+Global einstellbar, je Raum überschreibbar. Der Raum-Dialog zeigt die globalen Werte vorausgefüllt. Unverändert werden sie nicht im Raum gespeichert, er folgt dann späteren globalen Änderungen.
 
 | Schwelle                                    | Startwert |
 | ------------------------------------------- | --------- |
@@ -61,9 +56,8 @@ Außen einmalig: Taupunkt und absolute Feuchte.
 
 - **Heizen statt lüften:** eigener Zustand, wenn Lüften nötig wäre, die Außenluft aber nicht trockener ist.
 - **Warnung bei zu kaltem Raum:** Startwert 16 °C.
-- **U-Wert eintragen:** Die Integration rechnet ihn in die Fenster-/Dämmfaktor um. Ansatz: `Faktor = U × 0,25`, noch zu prüfen.
 - CO₂-Sensor je Raum, um Lüften wegen verbrauchter Luft zu empfehlen, auch wenn es außen feuchter ist.
-- **Dashboard-Karte:** fertige Karte je Raum, Aufbau wie unten. Als Varianten denkbar: eigene Karte mit Raumauswahl oder automatische Ansicht aller Räume.
+- **Dashboard-Karte erweitern:** automatische Ansicht aller Räume.
 
 ## Dashboard-Karte (abgestimmter Aufbau)
 
@@ -77,45 +71,4 @@ Außen einmalig: Taupunkt und absolute Feuchte.
 
 Temperatur und relative Feuchte kommen direkt von den eingebundenen Sensoren. Die Integration legt dafür keine eigenen Entitäten an.
 
-Beispiel mit Standardkarten für einen Raum „Schlafzimmer“, angezeigt und geprüft in Home Assistant 2026.12.3 (Desktop, Handybreite, dunkles Design). Die IDs der Integrations-Entitäten gelten, wenn der Raum bei Systemsprache Englisch angelegt wurde. Die Sensoren für Temperatur und Feuchte sind Platzhalter für die eigenen. `green` ist die Schwelle für den Kondensationsabstand und muss von Hand angepasst werden, wenn sie in der Integration geändert wird.
-
-```yaml
-type: vertical-stack
-cards:
-  - type: tile
-    entity: sensor.schlafzimmer_room_climate
-    name: Schlafzimmer
-  - type: gauge
-    entity: sensor.schlafzimmer_condensation_margin
-    name: Kondensationsabstand
-    needle: true
-    min: -5
-    max: 5
-    severity:
-      red: -5
-      yellow: 0
-      green: 1.5
-  - type: tile
-    entity: sensor.schlafzimmer_dew_point
-    name: Taupunkt
-  - type: glance
-    title: Innen
-    columns: 3
-    entities:
-      - entity: sensor.schlafzimmer_temperatur
-        name: Temperatur
-      - entity: sensor.schlafzimmer_feuchte
-        name: Rel. Feuchte
-      - entity: sensor.schlafzimmer_absolute_humidity
-        name: Abs. Feuchte
-  - type: glance
-    title: Außen
-    columns: 3
-    entities:
-      - entity: sensor.aussen_temperatur
-        name: Temperatur
-      - entity: sensor.aussen_feuchte
-        name: Rel. Feuchte
-      - entity: sensor.outdoor_absolute_humidity
-        name: Abs. Feuchte
-```
+Die Karte `condensation-guard-card.js` liegt in der Integration und meldet sich selbst in der Kartenauswahl an. Eingestellt wird nur der Raum. Sie setzt die Standardkarten `tile`, `gauge` und `glance` zusammen. Welche Sensoren zum Raum gehören und ab welchem Kondensationsabstand die Messuhr grün ist, liest sie aus den Attributen der Entität „Raumklima“.

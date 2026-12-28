@@ -57,6 +57,16 @@ def condensation_margin(inside: float, humidity: float, outside: float, factor: 
     return surface - dew_point(inside, humidity)
 
 
+def factor_from_u_value(u_value: float) -> float:
+    """
+    Return the window/insulation factor for a window U-value in W/(m²K).
+
+    A U-value assumes an indoor surface resistance of 0.13 m²K/W (middle of the pane).
+    The coldest spot at the edge gets less warm air, so 0.25 m²K/W is used for it instead.
+    """
+    return 0.25 / (1 / u_value - 0.13 + 0.25)
+
+
 def ventilation_helps(
     inside: float,
     inside_humidity: float,

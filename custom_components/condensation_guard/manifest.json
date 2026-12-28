@@ -1,6 +1,7 @@
 {
   "domain": "condensation_guard",
   "name": "Condensation Guard",
+  "after_dependencies": ["frontend", "http"],
   "categories": ["sensors.temperature_humidity"],
   "codeowners": ["@open-supporterAC"],
   "config_flow": true,

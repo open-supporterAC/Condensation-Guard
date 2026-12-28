@@ -15,7 +15,7 @@ A Home Assistant integration that tells you, for each room, whether your windows
 
 Condensation forms when the coldest spot in a room, usually the window, drops to the dew point of the room air. Condensation Guard calculates that distance from sensors you already have. It also compares the water content of the indoor and outdoor air, because humid outdoor air makes ventilating pointless.
 
-The integration only provides entities. It does not switch anything and does not send notifications.
+The integration only provides entities and a dashboard card. It does not switch anything and does not send notifications.
 
 ## Entities
 
@@ -52,9 +52,19 @@ The first matching state applies:
 4. Select your outdoor temperature and humidity sensors.
 5. On the integration page, select **Add room** for each room.
 
+Home Assistant asks for an area after each step. It can make the area part of the entity IDs, so leave it empty at first if you want short IDs, and assign it later on the device page.
+
+## Dashboard card
+
+1. After installation and restart, reload the page in your browser.
+2. Edit your dashboard, select **Add card** and search for **Condensation Guard**.
+3. Select the room.
+
+The card shows the assessment, the condensation margin and the dew point, plus temperature, relative and absolute humidity for indoors and outdoors. The gauge colors follow your settings.
+
 ## Configuration
 
-**Each room:** temperature sensor, humidity sensor, an optional window contact, the window/insulation factor, and optional thresholds of its own.
+**Each room:** temperature sensor, humidity sensor, an optional window contact, the U-value of the window, and optional thresholds of its own.
 
 **All rooms** (options of the integration):
 
@@ -64,27 +74,29 @@ The first matching state applies:
 | Recommend ventilating above this relative humidity   | 60 %    |
 | Outdoor air must be absolutely drier by              | 1 g/m³  |
 
-### Window/insulation factor
+### U-value of the window
 
-The factor describes how cold the coldest spot gets. Lower is better, like a U-value. 0 means as warm as the room, 1 as cold as outside.
+The U-value describes how much heat the window lets through. Lower is better. Select a typical value, or enter your own; it then replaces the selection.
 
-| Window                          | Starting value |
-| ------------------------------- | -------------- |
-| New building, triple glazing    | 0.25           |
-| Renovated, newer double glazing | 0.35           |
-| Older double glazing            | 0.50           |
-| Single glazing                  | 0.70           |
+| Window                            | Typical U-value in W/(m²K) |
+| --------------------------------- | -------------------------- |
+| New building, triple glazing      | 1.1                        |
+| Newer low-e double glazing        | 1.5                        |
+| Low-e double glazing of the 1990s | 1.9                        |
+| Older double glazing              | 2.7                        |
+| Single glazing                    | 5.0                        |
 
-These are rough starting values. To calibrate, watch the window: at the moment it starts to fog up, the margin should be about 0 K. If it is still clearly above 0 K, increase the factor. If it is below 0 K while the window is dry, decrease it.
+To calibrate, watch the window: at the moment it starts to fog up, the margin should be about 0 K. If it is still clearly above 0 K, enter a higher U-value. If it is below 0 K while the window is dry, enter a lower one.
 
 ## How it is calculated
 
 ```text
+factor              = 0.25 / (1 / U-value + 0.12)
 coldest spot        = indoor temperature - factor × (indoor temperature - outdoor temperature)
 condensation margin = coldest spot - indoor dew point
 ```
 
-The coldest spot is never assumed to be warmer than the room. The dew point uses the Magnus formula.
+The factor assumes that the edge of the window gets less warm air than the middle of the pane. The coldest spot is never assumed to be warmer than the room. The dew point uses the Magnus formula.
 
 The results are estimates. They do not replace a professional assessment of moisture or mold damage.
 
@@ -101,7 +113,7 @@ Condensation Guard zeigt dir für jeden Raum, ob deine Fenster bald beschlagen u
 
 Kondenswasser entsteht, wenn die kälteste Stelle im Raum, meist das Fenster, den Taupunkt der Raumluft erreicht. Condensation Guard berechnet diesen Abstand aus deinen vorhandenen Sensoren. Außerdem vergleicht es den Wassergehalt der Luft innen und außen, denn bei feuchter Außenluft bringt Lüften nichts.
 
-Die Integration liefert nur Entitäten. Sie schaltet nichts und verschickt keine Benachrichtigungen.
+Die Integration liefert nur Entitäten und eine Dashboard-Karte. Sie schaltet nichts und verschickt keine Benachrichtigungen.
 
 ### Entitäten
 
@@ -140,9 +152,19 @@ Der erste zutreffende Zustand gilt:
 4. Wähle deine Sensoren für Außentemperatur und Außenfeuchte.
 5. Lege auf der Seite der Integration mit **Raum hinzufügen** jeden Raum an.
 
+Home Assistant fragt nach jedem Schritt nach einem Bereich. Der Bereich kann Teil der Entitäts-IDs werden. Für kurze IDs lässt du ihn zuerst leer und trägst ihn später auf der Geräteseite ein.
+
+### Dashboard-Karte
+
+1. Lade nach Installation und Neustart die Seite im Browser neu.
+2. Bearbeite dein Dashboard, wähle **Karte hinzufügen** und suche **Condensation Guard**.
+3. Wähle den Raum.
+
+Die Karte zeigt Bewertung, Kondensationsabstand und Taupunkt sowie Temperatur, relative und absolute Feuchte für innen und außen. Die Farben der Messuhr folgen deinen Einstellungen.
+
 ### Einstellungen
 
-**Je Raum:** Temperatursensor, Feuchtesensor, optional ein Fensterkontakt, der Fenster-/Dämmfaktor und optional eigene Schwellen.
+**Je Raum:** Temperatursensor, Feuchtesensor, optional ein Fensterkontakt, der U-Wert des Fensters und optional eigene Schwellen.
 
 **Für alle Räume** (Optionen der Integration):
 
@@ -152,27 +174,29 @@ Der erste zutreffende Zustand gilt:
 | Lüften empfehlen über dieser relativen Feuchte     | 60 %      |
 | Außenluft muss absolut trockener sein um           | 1 g/m³    |
 
-#### Fenster-/Dämmfaktor
+#### U-Wert des Fensters
 
-Der Faktor beschreibt, wie kalt die kälteste Stelle wird. Kleiner ist besser, wie beim U-Wert. 0 bedeutet so warm wie der Raum, 1 so kalt wie draußen.
+Der U-Wert beschreibt, wie viel Wärme das Fenster durchlässt. Kleiner ist besser. Wähle einen typischen Wert oder trage einen eigenen ein, er ersetzt dann die Auswahl.
 
-| Fenster                 | Startwert |
-| ----------------------- | --------- |
-| Neubau, 3-fach verglast | 0,25      |
-| Saniert, neueres 2-fach | 0,35      |
-| Älteres Isolierglas     | 0,50      |
-| Einfachglas             | 0,70      |
+| Fenster                           | Typischer U-Wert in W/(m²K) |
+| --------------------------------- | --------------------------- |
+| Neubau, 3-fach verglast           | 1,1                         |
+| Neueres 2-fach-Wärmeschutzglas    | 1,5                         |
+| 2-fach-Wärmeschutzglas der 1990er | 1,9                         |
+| Älteres Isolierglas               | 2,7                         |
+| Einfachglas                       | 5,0                         |
 
-Das sind grobe Startwerte. Zum Einstellen beobachtest du das Fenster: Wenn es gerade anfängt zu beschlagen, sollte der Abstand etwa 0 K sein. Liegt er dann noch deutlich über 0 K, erhöhe den Faktor. Liegt er unter 0 K und das Fenster ist trocken, verringere ihn.
+Zum Einstellen beobachtest du das Fenster: Wenn es gerade anfängt zu beschlagen, sollte der Abstand etwa 0 K sein. Liegt er dann noch deutlich über 0 K, trage einen höheren U-Wert ein. Liegt er unter 0 K und das Fenster ist trocken, trage einen niedrigeren ein.
 
 ### So wird gerechnet
 
 ```text
+Faktor               = 0,25 / (1 / U-Wert + 0,12)
 kälteste Stelle      = Innentemperatur - Faktor × (Innentemperatur - Außentemperatur)
 Kondensationsabstand = kälteste Stelle - Taupunkt innen
 ```
 
-Die kälteste Stelle wird nie wärmer als der Raum angenommen. Der Taupunkt wird mit der Magnus-Formel berechnet.
+Der Faktor nimmt an, dass der Fensterrand weniger warme Luft abbekommt als die Scheibenmitte. Die kälteste Stelle wird nie wärmer als der Raum angenommen. Der Taupunkt wird mit der Magnus-Formel berechnet.
 
 Die Ergebnisse sind Schätzwerte. Sie ersetzen keine fachliche Beurteilung von Feuchte- oder Schimmelschäden.
 

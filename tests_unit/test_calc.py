@@ -37,6 +37,10 @@ class CalcTest(unittest.TestCase):
                     if calc.condensation_margin(inside, humidity, outside, 0.5) <= 0:
                         self.assertTrue(calc.ventilation_helps(inside, humidity, outside, 100, 0))
 
+    def test_factor_from_u_value(self) -> None:
+        for u_value, factor in ((1.1, 0.243), (2.0, 0.403), (2.6, 0.495), (5, 0.781)):
+            self.assertAlmostEqual(calc.factor_from_u_value(u_value), factor, places=3)
+
     def test_ventilation_helps(self) -> None:
         self.assertTrue(calc.ventilation_helps(21, 60, 0, 80, 1))
         self.assertFalse(calc.ventilation_helps(20, 50, 25, 70, 1))

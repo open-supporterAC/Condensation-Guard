@@ -11,10 +11,9 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util.unit_conversion import TemperatureConverter
 
-from .calc import Thresholds
+from .calc import Thresholds, factor_from_u_value
 from .const import (
-    CONF_FACTOR_CUSTOM,
-    CONF_FACTOR_PRESET,
+    CONF_GLAZING,
     CONF_HUMIDITY,
     CONF_MAX_HUMIDITY,
     CONF_MIN_DRYING,
@@ -22,10 +21,11 @@ from .const import (
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_TEMPERATURE,
+    CONF_U_VALUE,
     CONF_WINDOW,
+    DEFAULT_GLAZING,
     DOMAIN,
-    FACTOR_CUSTOM_PRESET,
-    FACTOR_PRESETS,
+    GLAZING_U_VALUES,
 )
 
 DEFAULT_THRESHOLDS = asdict(Thresholds())
@@ -113,10 +113,9 @@ class ClimateEntity(Entity):
 
     @property
     def _factor(self) -> float:
-        preset = self._room[CONF_FACTOR_PRESET]
-        if preset == FACTOR_CUSTOM_PRESET:
-            return self._room[CONF_FACTOR_CUSTOM]
-        return FACTOR_PRESETS[preset]
+        """The room's own U-value replaces the one of the selected glazing."""
+        u_value = self._room.get(CONF_U_VALUE) or GLAZING_U_VALUES[self._room.get(CONF_GLAZING, DEFAULT_GLAZING)]
+        return factor_from_u_value(u_value)
 
     @property
     def _thresholds(self) -> Thresholds:

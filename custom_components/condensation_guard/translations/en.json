@@ -3,6 +3,7 @@
     "step": {
       "user": {
         "title": "Outdoor sensors",
+        "description": "Select the outdoor sensors first. You add the rooms afterwards.",
         "data": {
           "outdoor_temperature": "Outdoor temperature",
           "outdoor_humidity": "Outdoor relative humidity"
@@ -23,6 +24,9 @@
           "outdoor_humidity": "Relative humidity sensor at the same place."
         }
       }
+    },
+    "create_entry": {
+      "default": "“Outdoor” is the device for the outdoor air, not a room. Add your rooms afterwards with “Add room” on the integration page."
     },
     "abort": {
       "single_instance_allowed": "Condensation Guard is already set up.",
@@ -61,8 +65,8 @@
             "temperature": "Temperature",
             "humidity": "Relative humidity",
             "window": "Window contact (optional)",
-            "factor_preset": "Window/insulation factor",
-            "factor_custom": "Custom factor",
+            "glazing": "Window U-value in W/(m²K)",
+            "u_value": "Custom U-value (replaces the selection)",
             "min_margin": "Recommend ventilating below condensation margin",
             "max_humidity": "Recommend ventilating above relative humidity"
           },
@@ -70,10 +74,8 @@
             "temperature": "Temperature sensor in the room.",
             "humidity": "Humidity sensor in the room, ideally the same device as for the temperature.",
             "window": "While the window is open, the room climate shows “Ventilating”.",
-            "factor_preset": "How well the windows and the building are insulated. Lower is better, like a U-value.",
-            "factor_custom": "Only for “Custom value”. Lower is better, like a U-value.",
-            "min_margin": "Leave empty to use the global value.",
-            "max_humidity": "Leave empty to use the global value."
+            "min_margin": "Global value: {min_margin} K. Distance in kelvin (K) to the condensation limit.",
+            "max_humidity": "Global value: {max_humidity} %. Limit for the ventilation recommendation, even without a condensation risk."
           }
         },
         "reconfigure": {
@@ -83,8 +85,8 @@
             "temperature": "Temperature",
             "humidity": "Relative humidity",
             "window": "Window contact (optional)",
-            "factor_preset": "Window/insulation factor",
-            "factor_custom": "Custom factor",
+            "glazing": "Window U-value in W/(m²K)",
+            "u_value": "Custom U-value (replaces the selection)",
             "min_margin": "Recommend ventilating below condensation margin",
             "max_humidity": "Recommend ventilating above relative humidity"
           },
@@ -92,15 +94,10 @@
             "temperature": "Temperature sensor in the room.",
             "humidity": "Humidity sensor in the room, ideally the same device as for the temperature.",
             "window": "While the window is open, the room climate shows “Ventilating”.",
-            "factor_preset": "How well the windows and the building are insulated. Lower is better, like a U-value.",
-            "factor_custom": "Only for “Custom value”. Lower is better, like a U-value.",
-            "min_margin": "Leave empty to use the global value.",
-            "max_humidity": "Leave empty to use the global value."
+            "min_margin": "Global value: {min_margin} K. Distance in kelvin (K) to the condensation limit.",
+            "max_humidity": "Global value: {max_humidity} %. Limit for the ventilation recommendation, even without a condensation risk."
           }
         }
-      },
-      "error": {
-        "custom_factor_missing": "Please enter a custom factor."
       },
       "abort": {
         "reconfigure_successful": "The room was updated."
@@ -108,13 +105,13 @@
     }
   },
   "selector": {
-    "factor_preset": {
+    "glazing": {
       "options": {
-        "triple": "New building, triple glazing (0.25)",
-        "double_new": "Renovated, newer double glazing (0.35)",
-        "double_old": "Older double glazing (0.50)",
-        "single": "Single glazing (0.70)",
-        "custom": "Custom value"
+        "triple": "1.1: New building, triple glazing",
+        "double_new": "1.5: Newer low-e double glazing",
+        "double_1990s": "1.9: Low-e double glazing of the 1990s",
+        "double_old": "2.7: Older double glazing",
+        "single": "5.0: Single glazing"
       }
     }
   },
