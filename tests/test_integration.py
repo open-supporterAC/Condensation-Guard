@@ -133,18 +133,40 @@ async def test_window_and_missing_sensor(hass: HomeAssistant, entry: ConfigEntry
 
 
 async def test_own_u_value_and_room_threshold(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """An own U-value replaces the selection, and changing a room keeps its entities."""
+    """An own U-value needs its selection, and changing a room keeps its entities."""
     subentry_id = next(iter(entry.subentries))
     flow = await hass.config_entries.subentries.async_init(
         (entry.entry_id, "room"), context={"source": "reconfigure", "subentry_id": subentry_id}
     )
+    for wrong, error in (
+        ({"glazing": "custom"}, "u_value_missing"),
+        ({"u_value": 2.0}, "u_value_not_selected"),
+    ):
+        result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {**ROOM, **wrong})
+        assert result["errors"] == {"u_value": error}
     result = await hass.config_entries.subentries.async_configure(
-        flow["flow_id"], {**ROOM, "u_value": 2.0, "min_margin": 3}
+        flow["flow_id"], {**ROOM, "glazing": "custom", "u_value": 2.0, "min_margin": 3}
     )
     assert result["type"] is FlowResultType.ABORT
     await hass.async_block_till_done()
     assert float(_state(hass, MARGIN)) == pytest.approx(2.68, abs=0.05)
     assert _state(hass, CLIMATE) == "ventilate"
+
+
+async def test_typical_value_replaces_own_u_value(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """A room stored with an own U-value shows that selection; a typical value then removes it."""
+    room = next(iter(entry.subentries.values()))
+    hass.config_entries.async_update_subentry(entry, room, data={**room.data, "u_value": 2.0})
+    await hass.async_block_till_done()
+    flow = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "room"), context={"source": "reconfigure", "subentry_id": room.subentry_id}
+    )
+    suggested = {str(key): (key.description or {}).get("suggested_value") for key in flow["data_schema"].schema}
+    assert (suggested["glazing"], suggested["u_value"]) == ("custom", 2.0)
+    await hass.config_entries.subentries.async_configure(flow["flow_id"], {**ROOM, "u_value": 2.0})
+    await hass.async_block_till_done()
+    assert "u_value" not in entry.subentries[room.subentry_id].data
+    assert float(_state(hass, MARGIN)) == pytest.approx(0.54, abs=0.05)
 
 
 async def test_room_shows_and_follows_global_thresholds(hass: HomeAssistant, entry: ConfigEntry) -> None:

@@ -66,7 +66,7 @@
             "humidity": "Relative Luftfeuchtigkeit",
             "window": "Fensterkontakt (optional)",
             "glazing": "U-Wert des Fensters in W/(m²K)",
-            "u_value": "Eigener U-Wert (ersetzt die Auswahl)",
+            "u_value": "Eigener U-Wert",
             "min_margin": "Lüften empfehlen unter Kondensationsabstand",
             "max_humidity": "Lüften empfehlen über relativer Feuchte"
           },
@@ -75,7 +75,8 @@
             "humidity": "Feuchtesensor im Raum, am besten derselbe wie für die Temperatur.",
             "window": "Bei offenem Fenster zeigt das Raumklima „Lüftet gerade“.",
             "min_margin": "Globaler Wert: {min_margin} K. Abstand in Kelvin (K) zur Kondensationsgrenze.",
-            "max_humidity": "Globaler Wert: {max_humidity} %. Grenze für die Lüftungsempfehlung, auch ohne Kondensationsgefahr."
+            "max_humidity": "Globaler Wert: {max_humidity} %. Grenze für die Lüftungsempfehlung, auch ohne Kondensationsgefahr.",
+            "u_value": "Nur bei „Eigener Wert“."
           }
         },
         "reconfigure": {
@@ -86,7 +87,7 @@
             "humidity": "Relative Luftfeuchtigkeit",
             "window": "Fensterkontakt (optional)",
             "glazing": "U-Wert des Fensters in W/(m²K)",
-            "u_value": "Eigener U-Wert (ersetzt die Auswahl)",
+            "u_value": "Eigener U-Wert",
             "min_margin": "Lüften empfehlen unter Kondensationsabstand",
             "max_humidity": "Lüften empfehlen über relativer Feuchte"
           },
@@ -95,12 +96,17 @@
             "humidity": "Feuchtesensor im Raum, am besten derselbe wie für die Temperatur.",
             "window": "Bei offenem Fenster zeigt das Raumklima „Lüftet gerade“.",
             "min_margin": "Globaler Wert: {min_margin} K. Abstand in Kelvin (K) zur Kondensationsgrenze.",
-            "max_humidity": "Globaler Wert: {max_humidity} %. Grenze für die Lüftungsempfehlung, auch ohne Kondensationsgefahr."
+            "max_humidity": "Globaler Wert: {max_humidity} %. Grenze für die Lüftungsempfehlung, auch ohne Kondensationsgefahr.",
+            "u_value": "Nur bei „Eigener Wert“."
           }
         }
       },
       "abort": {
         "reconfigure_successful": "Der Raum wurde geändert."
+      },
+      "error": {
+        "u_value_missing": "Bitte einen U-Wert eintragen.",
+        "u_value_not_selected": "Wähle oben „Eigener Wert“ oder leere dieses Feld."
       }
     }
   },
@@ -111,7 +117,8 @@
         "double_new": "1,5: Neueres 2-fach-Wärmeschutzglas",
         "double_1990s": "1,9: 2-fach-Wärmeschutzglas der 1990er",
         "double_old": "2,7: Älteres Isolierglas",
-        "single": "5,0: Einfachglas"
+        "single": "5,0: Einfachglas",
+        "custom": "Eigener Wert (unten eintragen)"
       }
     }
   },

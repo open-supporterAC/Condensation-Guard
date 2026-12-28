@@ -23,3 +23,4 @@ GLAZING_U_VALUES = {
     "single": 5.0,
 }
 DEFAULT_GLAZING = "double_old"
+GLAZING_CUSTOM = "custom"

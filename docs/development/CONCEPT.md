@@ -20,7 +20,7 @@ Stand 27.12.2026. Home-Assistant-Integration, die das Raumklima überwacht, mit 
 Berechnung: `Oberfläche = Ti − Faktor × (Ti − Ta)`, höchstens Ti, `Kondensationsabstand = Oberfläche − Taupunkt innen`.
 In der Praxis haben sich bei älterem Isolierglas je nach Raum 0,40 bis 0,50 bewährt.
 
-Der Nutzer wählt einen typischen U-Wert (1,1 / 1,5 / 1,9 / 2,7 / 5,0) oder trägt einen eigenen ein, der die Auswahl ersetzt. Der Faktor erscheint nicht in der Oberfläche.
+Der Nutzer wählt einen typischen U-Wert (1,1 / 1,5 / 1,9 / 2,7 / 5,0) oder „Eigener Wert“ und trägt ihn ein. Der Faktor erscheint nicht in der Oberfläche.
 
 `Faktor = 0,25 / (1 / U + 0,12)`: Der U-Wert enthält innen einen Wärmeübergangswiderstand von 0,13 m²K/W (Scheibenmitte). Für den kälteren Rand wird stattdessen mit 0,25 m²K/W gerechnet. Die bewährten 0,40 bis 0,50 entsprechen U-Werten von etwa 2,0 bis 2,6.
 

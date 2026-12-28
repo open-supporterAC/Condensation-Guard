@@ -30,6 +30,7 @@ from .const import (
     CONF_WINDOW,
     DEFAULT_GLAZING,
     DOMAIN,
+    GLAZING_CUSTOM,
     GLAZING_U_VALUES,
     SUBENTRY_ROOM,
 )
@@ -78,7 +79,9 @@ def _room_schema() -> probatio.Schema:
                 selector.EntitySelectorConfig(domain="binary_sensor")
             ),
             probatio.Required(CONF_GLAZING, default=DEFAULT_GLAZING): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=list(GLAZING_U_VALUES), translation_key=CONF_GLAZING)
+                selector.SelectSelectorConfig(
+                    options=[*GLAZING_U_VALUES, GLAZING_CUSTOM], translation_key=CONF_GLAZING
+                )
             ),
             probatio.Optional(CONF_U_VALUE): _number(0.5, 6, 0.01, "W/(m²K)"),
             probatio.Optional(CONF_MIN_MARGIN): _number(0, 10, 0.1, "K"),
@@ -140,26 +143,32 @@ class RoomSubentryFlow(ConfigSubentryFlow):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Add a room."""
-        if user_input is not None:
-            data = self._without_global_values(user_input)
+        errors = _validate(user_input, None)
+        if user_input is not None and not errors:
+            data = self._room_data(user_input)
             return self.async_create_entry(title=data.pop(CONF_NAME), data=data)
-        return self._show_room_form("user", {})
+        return self._show_room_form("user", user_input or {}, errors)
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Change an existing room."""
         subentry = self._get_reconfigure_subentry()
-        if user_input is not None:
-            data = self._without_global_values(user_input)
+        stored = dict(subentry.data)
+        if CONF_U_VALUE in stored:
+            stored[CONF_GLAZING] = GLAZING_CUSTOM
+        errors = _validate(user_input, stored.get(CONF_U_VALUE))
+        if user_input is not None and not errors:
+            data = self._room_data(user_input)
             return self.async_update_and_abort(self._get_entry(), subentry, title=data.pop(CONF_NAME), data=data)
-        return self._show_room_form("reconfigure", {**subentry.data, CONF_NAME: subentry.title})
+        return self._show_room_form("reconfigure", user_input or {**stored, CONF_NAME: subentry.title}, errors)
 
-    def _show_room_form(self, step_id: str, suggested: Mapping[str, Any]) -> SubentryFlowResult:
+    def _show_room_form(self, step_id: str, suggested: Mapping[str, Any], errors: dict[str, str]) -> SubentryFlowResult:
         """Show the form, with the global thresholds where the room has none of its own."""
         thresholds = self._global_thresholds()
         return self.async_show_form(
             step_id=step_id,
             data_schema=self.add_suggested_values_to_schema(_room_schema(), {**thresholds, **suggested}),
             description_placeholders={key: f"{value:g}" for key, value in thresholds.items()},
+            errors=errors,
         )
 
     def _global_thresholds(self) -> dict[str, float]:
@@ -170,7 +179,21 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             CONF_MAX_HUMIDITY: options.get(CONF_MAX_HUMIDITY, defaults.max_humidity),
         }
 
-    def _without_global_values(self, user_input: dict[str, Any]) -> dict[str, Any]:
+    def _room_data(self, user_input: dict[str, Any]) -> dict[str, Any]:
         """Leave out thresholds equal to the global ones, so the room follows later global changes."""
         thresholds = self._global_thresholds()
-        return {key: value for key, value in user_input.items() if thresholds.get(key) != value}
+        data = {key: value for key, value in user_input.items() if thresholds.get(key) != value}
+        if data[CONF_GLAZING] != GLAZING_CUSTOM:
+            data.pop(CONF_U_VALUE, None)
+        return data
+
+
+def _validate(user_input: dict[str, Any] | None, stored_u_value: float | None) -> dict[str, str]:
+    """Check that the selection and the custom U-value belong together."""
+    if user_input is None:
+        return {}
+    u_value = user_input.get(CONF_U_VALUE)
+    if user_input[CONF_GLAZING] == GLAZING_CUSTOM:
+        return {} if u_value is not None else {CONF_U_VALUE: "u_value_missing"}
+    # A value left over from before is dropped, a newly entered one must not be ignored silently
+    return {CONF_U_VALUE: "u_value_not_selected"} if u_value not in (None, stored_u_value) else {}

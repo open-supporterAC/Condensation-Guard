@@ -66,7 +66,7 @@
             "humidity": "Relative humidity",
             "window": "Window contact (optional)",
             "glazing": "Window U-value in W/(m²K)",
-            "u_value": "Custom U-value (replaces the selection)",
+            "u_value": "Custom U-value",
             "min_margin": "Recommend ventilating below condensation margin",
             "max_humidity": "Recommend ventilating above relative humidity"
           },
@@ -75,7 +75,8 @@
             "humidity": "Humidity sensor in the room, ideally the same device as for the temperature.",
             "window": "While the window is open, the room climate shows “Ventilating”.",
             "min_margin": "Global value: {min_margin} K. Distance in kelvin (K) to the condensation limit.",
-            "max_humidity": "Global value: {max_humidity} %. Limit for the ventilation recommendation, even without a condensation risk."
+            "max_humidity": "Global value: {max_humidity} %. Limit for the ventilation recommendation, even without a condensation risk.",
+            "u_value": "Only for “Custom value”."
           }
         },
         "reconfigure": {
@@ -86,7 +87,7 @@
             "humidity": "Relative humidity",
             "window": "Window contact (optional)",
             "glazing": "Window U-value in W/(m²K)",
-            "u_value": "Custom U-value (replaces the selection)",
+            "u_value": "Custom U-value",
             "min_margin": "Recommend ventilating below condensation margin",
             "max_humidity": "Recommend ventilating above relative humidity"
           },
@@ -95,12 +96,17 @@
             "humidity": "Humidity sensor in the room, ideally the same device as for the temperature.",
             "window": "While the window is open, the room climate shows “Ventilating”.",
             "min_margin": "Global value: {min_margin} K. Distance in kelvin (K) to the condensation limit.",
-            "max_humidity": "Global value: {max_humidity} %. Limit for the ventilation recommendation, even without a condensation risk."
+            "max_humidity": "Global value: {max_humidity} %. Limit for the ventilation recommendation, even without a condensation risk.",
+            "u_value": "Only for “Custom value”."
           }
         }
       },
       "abort": {
         "reconfigure_successful": "The room was updated."
+      },
+      "error": {
+        "u_value_missing": "Please enter a U-value.",
+        "u_value_not_selected": "Select “Custom value” above or clear this field."
       }
     }
   },
@@ -111,7 +117,8 @@
         "double_new": "1.5: Newer low-e double glazing",
         "double_1990s": "1.9: Low-e double glazing of the 1990s",
         "double_old": "2.7: Older double glazing",
-        "single": "5.0: Single glazing"
+        "single": "5.0: Single glazing",
+        "custom": "Custom value (enter below)"
       }
     }
   },

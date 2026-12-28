@@ -76,7 +76,7 @@ The card shows the assessment, the condensation margin and the dew point, plus t
 
 ### U-value of the window
 
-The U-value describes how much heat the window lets through. Lower is better. Select a typical value, or enter your own; it then replaces the selection.
+The U-value describes how much heat the window lets through. Lower is better. Select a typical value, or select **Custom value** and enter your own.
 
 | Window                            | Typical U-value in W/(m²K) |
 | --------------------------------- | -------------------------- |
@@ -176,7 +176,7 @@ Die Karte zeigt Bewertung, Kondensationsabstand und Taupunkt sowie Temperatur, r
 
 #### U-Wert des Fensters
 
-Der U-Wert beschreibt, wie viel Wärme das Fenster durchlässt. Kleiner ist besser. Wähle einen typischen Wert oder trage einen eigenen ein, er ersetzt dann die Auswahl.
+Der U-Wert beschreibt, wie viel Wärme das Fenster durchlässt. Kleiner ist besser. Wähle einen typischen Wert, oder wähle **Eigener Wert** und trage deinen ein.
 
 | Fenster                           | Typischer U-Wert in W/(m²K) |
 | --------------------------------- | --------------------------- |
