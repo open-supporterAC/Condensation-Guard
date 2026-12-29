@@ -9,23 +9,29 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
+    ConfigSubentry,
     ConfigSubentryFlow,
     OptionsFlow,
     SubentryFlowResult,
 )
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
 
 from .calc import Thresholds
 from .const import (
     CONF_GLAZING,
+    CONF_HEATING,
     CONF_HUMIDITY,
-    CONF_MAX_HUMIDITY,
+    CONF_MAX_TEMPERATURE,
     CONF_MIN_DRYING,
     CONF_MIN_MARGIN,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
+    CONF_RAISE_1,
+    CONF_RAISE_2,
     CONF_TEMPERATURE,
+    CONF_THERMOSTAT,
     CONF_U_VALUE,
     CONF_WINDOW,
     DEFAULT_GLAZING,
@@ -63,13 +69,12 @@ def _threshold_schema() -> probatio.Schema:
     return probatio.Schema(
         {
             probatio.Required(CONF_MIN_MARGIN, default=defaults.min_margin): _number(0, 10, 0.1, "K"),
-            probatio.Required(CONF_MAX_HUMIDITY, default=defaults.max_humidity): _number(30, 90, 1, "%"),
             probatio.Required(CONF_MIN_DRYING, default=defaults.min_drying): _number(0, 5, 0.1, "g/m³"),
         }
     )
 
 
-def _room_schema() -> probatio.Schema:
+def _room_schema(*, heating: bool) -> probatio.Schema:
     return probatio.Schema(
         {
             probatio.Required(CONF_NAME): selector.TextSelector(),
@@ -87,7 +92,19 @@ def _room_schema() -> probatio.Schema:
             ),
             probatio.Optional(CONF_U_VALUE): _number(0.5, 6, 0.01, "W/(m²K)"),
             probatio.Optional(CONF_MIN_MARGIN): _number(0, 10, 0.1, "K"),
-            probatio.Optional(CONF_MAX_HUMIDITY): _number(30, 90, 1, "%"),
+            probatio.Required(CONF_HEATING): section(
+                probatio.Schema(
+                    {
+                        probatio.Optional(CONF_THERMOSTAT): selector.EntitySelector(
+                            selector.EntitySelectorConfig(domain="climate")
+                        ),
+                        probatio.Required(CONF_RAISE_1, default=1): _number(0.5, 3, 0.5, "°C"),
+                        probatio.Required(CONF_RAISE_2, default=1): _number(0, 3, 0.5, "°C"),
+                        probatio.Required(CONF_MAX_TEMPERATURE, default=22): _number(15, 28, 0.5, "°C"),
+                    }
+                ),
+                {"collapsed": not heating},
+            ),
         }
     )
 
@@ -145,7 +162,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Add a room."""
-        errors = _validate(user_input, None)
+        errors = self._validate(user_input, None)
         if user_input is not None and not errors:
             data = self._room_data(user_input)
             return self.async_create_entry(title=data.pop(CONF_NAME), data=data)
@@ -157,7 +174,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         stored = dict(subentry.data)
         if CONF_U_VALUE in stored:
             stored[CONF_GLAZING] = GLAZING_CUSTOM
-        errors = _validate(user_input, stored.get(CONF_U_VALUE))
+        errors = self._validate(user_input, subentry)
         if user_input is not None and not errors:
             data = self._room_data(user_input)
             return self.async_update_and_abort(self._get_entry(), subentry, title=data.pop(CONF_NAME), data=data)
@@ -168,7 +185,9 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         thresholds = self._global_thresholds()
         return self.async_show_form(
             step_id=step_id,
-            data_schema=self.add_suggested_values_to_schema(_room_schema(), {**thresholds, **suggested}),
+            data_schema=self.add_suggested_values_to_schema(
+                _room_schema(heating=CONF_THERMOSTAT in suggested.get(CONF_HEATING, {})), {**thresholds, **suggested}
+            ),
             description_placeholders={key: f"{value:g}" for key, value in thresholds.items()},
             errors=errors,
         )
@@ -178,7 +197,6 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         options = self._get_entry().options
         return {
             CONF_MIN_MARGIN: options.get(CONF_MIN_MARGIN, defaults.min_margin),
-            CONF_MAX_HUMIDITY: options.get(CONF_MAX_HUMIDITY, defaults.max_humidity),
         }
 
     def _room_data(self, user_input: dict[str, Any]) -> dict[str, Any]:
@@ -187,13 +205,23 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         data = {key: value for key, value in user_input.items() if thresholds.get(key) != value}
         if data[CONF_GLAZING] != GLAZING_CUSTOM:
             data.pop(CONF_U_VALUE, None)
+        if CONF_THERMOSTAT not in data[CONF_HEATING]:
+            del data[CONF_HEATING]
         return data
 
+    def _validate(self, user_input: dict[str, Any] | None, room: ConfigSubentry | None) -> dict[str, str]:
+        """Check the U-value, and that only one room controls a thermostat."""
+        if user_input is None:
+            return {}
+        if thermostat := user_input[CONF_HEATING].get(CONF_THERMOSTAT):
+            for other in self._get_entry().subentries.values():
+                if other is not room and other.data.get(CONF_HEATING, {}).get(CONF_THERMOSTAT) == thermostat:
+                    return {"base": "thermostat_in_use"}
+        return _validate_u_value(user_input, room.data.get(CONF_U_VALUE) if room else None)
 
-def _validate(user_input: dict[str, Any] | None, stored_u_value: float | None) -> dict[str, str]:
+
+def _validate_u_value(user_input: dict[str, Any], stored_u_value: float | None) -> dict[str, str]:
     """Check that the selection and the custom U-value belong together."""
-    if user_input is None:
-        return {}
     u_value = user_input.get(CONF_U_VALUE)
     if user_input[CONF_GLAZING] == GLAZING_CUSTOM:
         return {} if u_value is not None else {CONF_U_VALUE: "u_value_missing"}

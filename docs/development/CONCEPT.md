@@ -1,14 +1,14 @@
 # Condensation Guard: Konzept
 
-Stand 27.12.2026. Home-Assistant-Integration, die das Raumklima überwacht, mit Schwerpunkt Kondensation an Fenstern.
+Stand 29.12.2026. Home-Assistant-Integration, die das Raumklima überwacht, mit Schwerpunkt Kondensation an Fenstern.
 
 - Domain: `condensation_guard`
-- Die Integration liefert **nur Entitäten**. Ansagen und Benachrichtigungen baut jeder selbst als Automation.
+- Die Integration liefert Entitäten. Sie steuert nur das Thermostat eines Raums, wenn der Nutzer eines auswählt. Ansagen und Benachrichtigungen baut jeder selbst als Automation.
 
 ## Einrichtung
 
 - Einmalig: Außentemperatur und relative Außenfeuchte.
-- Je Raum: Temperatur, relative Feuchte, optional Fensterkontakt, U-Wert des Fensters, Schwellen.
+- Je Raum: Temperatur, relative Feuchte, optional Fensterkontakt, U-Wert des Fensters, Schwelle, optional ein Thermostat.
 
 ## Begriffe
 
@@ -28,14 +28,13 @@ Der Nutzer wählt einen typischen U-Wert (1,1 / 1,5 / 1,9 / 2,7 / 5,0) oder „E
 
 Die erste zutreffende Zeile gilt.
 
-| Zustand                                 | Bedingung                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------- |
-| Lüftet gerade / Fenster schließen       | Fenster offen (Kriterien zum Schließen noch festzulegen)                   |
-| Kondensation                            | Kondensationsabstand ≤ 0 K                                                 |
-| Lüften empfohlen                        | Abstand unter Schwelle oder Feuchte über Schwelle, außen absolut trockener |
-| Kondensationsgefahr, Lüften hilft nicht | Abstand unter Schwelle, außen nicht trockener                              |
-| Feuchte hoch, Lüften hilft nicht        | nur Feuchte über Schwelle, außen nicht trockener (typisch im Sommer)       |
-| OK                                      | sonst                                                                      |
+| Zustand                                 | Bedingung                                                |
+| --------------------------------------- | -------------------------------------------------------- |
+| Lüftet gerade / Fenster schließen       | Fenster offen (Kriterien zum Schließen noch festzulegen) |
+| Kondensation                            | Kondensationsabstand ≤ 0 K                               |
+| Lüften empfohlen                        | Abstand unter Schwelle, außen absolut trockener          |
+| Kondensationsgefahr, Lüften hilft nicht | Abstand unter Schwelle, außen nicht trockener            |
+| OK                                      | sonst                                                    |
 
 ## Schwellen
 
@@ -44,12 +43,26 @@ Global einstellbar, je Raum überschreibbar. Der Raum-Dialog zeigt die globalen 
 | Schwelle                                    | Startwert |
 | ------------------------------------------- | --------- |
 | Kondensationsabstand für Lüftungsempfehlung | 1,5 K     |
-| relative Feuchte                            | 60 %      |
 | Außenluft absolut trockener um mindestens   | 1 g/m³    |
+
+Eine Grenze für die relative Feuchte gibt es bewusst nicht: Ziel ist, Kondensation gezielt zu verhindern.
+
+## Heizung anheben (Option je Raum)
+
+Aktiv, sobald beim Raum ein Thermostat gewählt ist. Stufen und höchster Sollwert sind je Raum einstellbar (Startwerte 1 °C, 1 °C, 22 °C).
+
+1. Abstand 1 Stunde durchgehend unter 0 K, Fenster zu: Sollwert + Stufe 1.
+2. Nach 1 weiteren Stunde nicht über 0,3 K: Sollwert + Stufe 1 + Stufe 2.
+3. Fenster offen oder Abstand über 0,3 K: alter Sollwert. Die 0,3 K verhindern ständiges Umschalten.
+
+- Ausgangspunkt ist der Sollwert, nicht die gemessene Temperatur.
+- Änderungen durch Nutzer oder Zeitplan haben Vorrang, dann wird nichts zurückgeschrieben.
+- Der alte Sollwert wird vor dem Verstellen gespeichert und übersteht Neustart und Absturz.
+- Er wird auch wiederhergestellt, wenn Werte 1 Stunde fehlen oder Thermostat, Raum oder Integration entfernt oder deaktiviert werden.
 
 ## Entitäten je Raum
 
-Raumklima (Bewertung), Kondensationsabstand, Taupunkt, absolute Feuchte innen, „Lüften lohnt sich“ (standardmäßig deaktiviert).
+Raumklima (Bewertung), Kondensationsabstand, Taupunkt, absolute Feuchte innen, „Lüften lohnt sich“ (standardmäßig deaktiviert), „Heizung angehoben“ (nur mit Thermostat).
 Außen einmalig: Taupunkt und absolute Feuchte.
 
 ## Spätere Ausbaustufen

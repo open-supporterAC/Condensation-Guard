@@ -22,6 +22,7 @@ ROOM = {
     "humidity": "sensor.in_h",
     "window": "binary_sensor.window",
     "glazing": "double_old",
+    "heating": {},
 }
 CLIMATE = "sensor.bedroom_room_climate"
 MARGIN = "sensor.bedroom_condensation_margin"
@@ -81,7 +82,7 @@ async def test_setup_creates_entities(hass: HomeAssistant, entry: ConfigEntry) -
         ((20, 40), (0, 80), "ok"),
         ((20, 50), (0, 80), "ventilate"),
         ((20, 65), (0, 80), "condensation"),
-        ((20, 80), (19, 95), "humid_ventilation_useless"),
+        ((20, 80), (19, 95), "ok"),
         ((20, 90), (19, 95), "risk_ventilation_useless"),
     ],
 )
@@ -173,23 +174,19 @@ async def test_room_shows_and_follows_global_thresholds(hass: HomeAssistant, ent
     """The form shows the global values; saved unchanged, they are not stored in the room."""
     flow = await hass.config_entries.subentries.async_init((entry.entry_id, "room"), context={"source": "user"})
     suggested = {str(key): (key.description or {}).get("suggested_value") for key in flow["data_schema"].schema}
-    assert (suggested["min_margin"], suggested["max_humidity"]) == (1.5, 60)
-    assert flow["description_placeholders"] == {"min_margin": "1.5", "max_humidity": "60"}
-    await hass.config_entries.subentries.async_configure(
-        flow["flow_id"], {**ROOM, "name": "Office", "min_margin": 1.5, "max_humidity": 65}
-    )
+    assert suggested["min_margin"] == 1.5
+    assert flow["description_placeholders"] == {"min_margin": "1.5"}
+    await hass.config_entries.subentries.async_configure(flow["flow_id"], {**ROOM, "name": "Office", "min_margin": 1.5})
     await hass.async_block_till_done()
     office = next(room for room in entry.subentries.values() if room.title == "Office")
     assert "min_margin" not in office.data
-    assert office.data["max_humidity"] == 65
+    assert "heating" not in office.data
 
 
 async def test_options_and_unload(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Global thresholds apply immediately, and the entry unloads cleanly."""
     flow = await hass.config_entries.options.async_init(entry.entry_id)
-    await hass.config_entries.options.async_configure(
-        flow["flow_id"], {"min_margin": 0.5, "max_humidity": 55, "min_drying": 1}
-    )
+    await hass.config_entries.options.async_configure(flow["flow_id"], {"min_margin": 0.5, "min_drying": 1})
     await hass.async_block_till_done()
     assert _state(hass, CLIMATE) == "ok"
     assert await hass.config_entries.async_unload(entry.entry_id)

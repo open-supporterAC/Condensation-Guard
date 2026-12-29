@@ -1,6 +1,12 @@
 {
   "entity": {
     "binary_sensor": {
+      "heating_raised": {
+        "default": "mdi:radiator-off",
+        "state": {
+          "on": "mdi:radiator"
+        }
+      },
       "ventilation_helps": {
         "default": "mdi:window-open-variant"
       }
@@ -16,7 +22,6 @@
         "default": "mdi:home-thermometer",
         "state": {
           "condensation": "mdi:water-alert",
-          "humid_ventilation_useless": "mdi:water-percent-alert",
           "risk_ventilation_useless": "mdi:water-percent-alert",
           "ventilate": "mdi:window-open-variant",
           "ventilating": "mdi:weather-windy"

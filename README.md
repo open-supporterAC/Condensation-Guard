@@ -15,19 +15,20 @@ A Home Assistant integration that tells you, for each room, whether your windows
 
 Condensation forms when the coldest spot in a room, usually the window, drops to the dew point of the room air. Condensation Guard calculates that distance from sensors you already have. It also compares the water content of the indoor and outdoor air, because humid outdoor air makes ventilating pointless.
 
-The integration only provides entities and a dashboard card. It does not switch anything and does not send notifications.
+The integration provides entities and a dashboard card. It does not send notifications. It only changes a thermostat if you select one for a room, see [Raise the heating](#raise-the-heating).
 
 ## Entities
 
 One device for each room:
 
-| Entity                 | Meaning                                             |
-| ---------------------- | --------------------------------------------------- |
-| Room climate           | The assessment, see below                           |
-| Condensation margin    | Distance of the coldest spot to the dew point in K  |
-| Dew point              | Dew point of the room air                           |
-| Absolute humidity      | Water content of the room air in g/m³               |
-| Ventilation worthwhile | On if the outdoor air is drier. Disabled by default |
+| Entity                 | Meaning                                                 |
+| ---------------------- | ------------------------------------------------------- |
+| Room climate           | The assessment, see below                               |
+| Condensation margin    | Distance of the coldest spot to the dew point in K      |
+| Dew point              | Dew point of the room air                               |
+| Absolute humidity      | Water content of the room air in g/m³                   |
+| Ventilation worthwhile | On if the outdoor air is drier. Disabled by default     |
+| Heating raised         | On while the setpoint is raised. Only with a thermostat |
 
 An additional **Outdoor** device provides the dew point and absolute humidity of the outdoor air.
 
@@ -35,14 +36,13 @@ An additional **Outdoor** device provides the dew point and absolute humidity of
 
 The first matching state applies:
 
-| State                                        | Value for automations       | When                                                                           |
-| -------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------ |
-| Ventilating                                  | `ventilating`               | The window is open                                                             |
-| Condensation!                                | `condensation`              | The margin is 0 K or less                                                      |
-| Ventilation recommended                      | `ventilate`                 | The margin is too small or the humidity too high, and the outdoor air is drier |
-| Condensation risk, ventilating will not help | `risk_ventilation_useless`  | The margin is too small, but the outdoor air is not drier                      |
-| Humidity high, ventilating will not help     | `humid_ventilation_useless` | Only the humidity is too high, and the outdoor air is not drier                |
-| OK                                           | `ok`                        | Otherwise                                                                      |
+| State                                        | Value for automations      | When                                                      |
+| -------------------------------------------- | -------------------------- | --------------------------------------------------------- |
+| Ventilating                                  | `ventilating`              | The window is open                                        |
+| Condensation!                                | `condensation`             | The margin is 0 K or less                                 |
+| Ventilation recommended                      | `ventilate`                | The margin is too small, and the outdoor air is drier     |
+| Condensation risk, ventilating will not help | `risk_ventilation_useless` | The margin is too small, but the outdoor air is not drier |
+| OK                                           | `ok`                       | Otherwise                                                 |
 
 ## Installation
 
@@ -64,14 +64,13 @@ The card shows the assessment, the condensation margin and the dew point, plus t
 
 ## Configuration
 
-**Each room:** temperature sensor, humidity sensor, an optional window contact, the U-value of the window, and optional thresholds of its own.
+**Each room:** temperature sensor, humidity sensor, an optional window contact, the U-value of the window, an optional threshold of its own, and optionally a thermostat.
 
 **All rooms** (options of the integration):
 
 | Threshold                                            | Default |
 | ---------------------------------------------------- | ------- |
 | Recommend ventilating below this condensation margin | 1.5 K   |
-| Recommend ventilating above this relative humidity   | 60 %    |
 | Outdoor air must be absolutely drier by              | 1 g/m³  |
 
 ### U-value of the window
@@ -88,6 +87,26 @@ The U-value describes how much heat the window lets through. Lower is better. Se
 
 To calibrate, watch the window: at the moment it starts to fog up, the margin should be about 0 K. If it is still clearly above 0 K, enter a higher U-value. If it is below 0 K while the window is dry, enter a lower one.
 
+### Raise the heating
+
+Useful at night, when nobody can react. Select a thermostat for the room to turn this on.
+
+1. If the margin stays below 0 K for 1 hour and the window was closed all the time, the setpoint is raised by stage 1.
+2. If the margin is still not above 0.3 K after 1 more hour, stage 2 is added.
+3. As soon as the window is open or the margin is above 0.3 K, the old setpoint applies again.
+
+| Setting                 | Default |
+| ----------------------- | ------- |
+| Stage 1                 | 1 °C    |
+| Stage 2, 0 turns it off | 1 °C    |
+| Highest setpoint        | 22 °C   |
+
+- If you or a schedule change the thermostat meanwhile, that setpoint stays.
+- The old setpoint survives a restart. It also applies again if the sensors fail for 1 hour, or if you remove the thermostat, the room or the integration.
+- A thermostat that is off is left alone. One thermostat can only belong to one room.
+- If the room is already much warmer than the setpoint, raising it may not start the heating.
+- Heating removes no moisture. It only buys time until you ventilate.
+
 ## How it is calculated
 
 ```text
@@ -97,6 +116,8 @@ condensation margin = coldest spot - indoor dew point
 ```
 
 The factor assumes that the edge of the window gets less warm air than the middle of the pane. The coldest spot is never assumed to be warmer than the room. The dew point uses the Magnus formula.
+
+Only the window is assessed. With very good windows, a corner of an outside wall can be colder, and mold can grow there although the window stays dry.
 
 The results are estimates. They do not replace a professional assessment of moisture or mold damage.
 
@@ -113,7 +134,7 @@ Condensation Guard zeigt dir für jeden Raum, ob deine Fenster bald beschlagen u
 
 Kondenswasser entsteht, wenn die kälteste Stelle im Raum, meist das Fenster, den Taupunkt der Raumluft erreicht. Condensation Guard berechnet diesen Abstand aus deinen vorhandenen Sensoren. Außerdem vergleicht es den Wassergehalt der Luft innen und außen, denn bei feuchter Außenluft bringt Lüften nichts.
 
-Die Integration liefert nur Entitäten und eine Dashboard-Karte. Sie schaltet nichts und verschickt keine Benachrichtigungen.
+Die Integration liefert Entitäten und eine Dashboard-Karte. Sie verschickt keine Benachrichtigungen. Ein Thermostat verstellt sie nur, wenn du es bei einem Raum auswählst, siehe [Heizung anheben](#heizung-anheben).
 
 ### Entitäten
 
@@ -126,6 +147,7 @@ Ein Gerät je Raum:
 | Taupunkt                  | Taupunkt der Raumluft                                           |
 | Absolute Luftfeuchtigkeit | Wassergehalt der Raumluft in g/m³                               |
 | Lüften lohnt sich         | an, wenn die Außenluft trockener ist; standardmäßig deaktiviert |
+| Heizung angehoben         | an, solange der Sollwert angehoben ist; nur mit Thermostat      |
 
 Dazu kommt das Gerät **Außen** mit Taupunkt und absoluter Feuchte der Außenluft.
 
@@ -135,14 +157,13 @@ Die Namen erscheinen in der Systemsprache von Home Assistant, die Zustände in d
 
 Der erste zutreffende Zustand gilt:
 
-| Zustand                                 | Wert für Automationen       | Wann                                                           |
-| --------------------------------------- | --------------------------- | -------------------------------------------------------------- |
-| Lüftet gerade                           | `ventilating`               | Fenster ist offen                                              |
-| Kondensation!                           | `condensation`              | Abstand 0 K oder weniger                                       |
-| Lüften empfohlen                        | `ventilate`                 | Abstand zu klein oder Feuchte zu hoch, Außenluft ist trockener |
-| Kondensationsgefahr, Lüften hilft nicht | `risk_ventilation_useless`  | Abstand zu klein, Außenluft ist nicht trockener                |
-| Feuchte hoch, Lüften hilft nicht        | `humid_ventilation_useless` | nur die Feuchte ist zu hoch, Außenluft ist nicht trockener     |
-| OK                                      | `ok`                        | sonst                                                          |
+| Zustand                                 | Wert für Automationen      | Wann                                            |
+| --------------------------------------- | -------------------------- | ----------------------------------------------- |
+| Lüftet gerade                           | `ventilating`              | Fenster ist offen                               |
+| Kondensation!                           | `condensation`             | Abstand 0 K oder weniger                        |
+| Lüften empfohlen                        | `ventilate`                | Abstand zu klein, Außenluft ist trockener       |
+| Kondensationsgefahr, Lüften hilft nicht | `risk_ventilation_useless` | Abstand zu klein, Außenluft ist nicht trockener |
+| OK                                      | `ok`                       | sonst                                           |
 
 ### Integration installieren
 
@@ -164,14 +185,13 @@ Die Karte zeigt Bewertung, Kondensationsabstand und Taupunkt sowie Temperatur, r
 
 ### Einstellungen
 
-**Je Raum:** Temperatursensor, Feuchtesensor, optional ein Fensterkontakt, der U-Wert des Fensters und optional eigene Schwellen.
+**Je Raum:** Temperatursensor, Feuchtesensor, optional ein Fensterkontakt, der U-Wert des Fensters, optional eine eigene Schwelle und optional ein Thermostat.
 
 **Für alle Räume** (Optionen der Integration):
 
 | Schwelle                                           | Startwert |
 | -------------------------------------------------- | --------- |
 | Lüften empfehlen unter diesem Kondensationsabstand | 1,5 K     |
-| Lüften empfehlen über dieser relativen Feuchte     | 60 %      |
 | Außenluft muss absolut trockener sein um           | 1 g/m³    |
 
 #### U-Wert des Fensters
@@ -188,6 +208,26 @@ Der U-Wert beschreibt, wie viel Wärme das Fenster durchlässt. Kleiner ist bess
 
 Zum Einstellen beobachtest du das Fenster: Wenn es gerade anfängt zu beschlagen, sollte der Abstand etwa 0 K sein. Liegt er dann noch deutlich über 0 K, trage einen höheren U-Wert ein. Liegt er unter 0 K und das Fenster ist trocken, trage einen niedrigeren ein.
 
+#### Heizung anheben
+
+Hilfreich in der Nacht, wenn niemand reagieren kann. Zum Einschalten wählst du beim Raum ein Thermostat aus.
+
+1. Liegt der Abstand 1 Stunde lang unter 0 K und war das Fenster die ganze Zeit zu, wird der Sollwert um Stufe 1 angehoben.
+2. Liegt der Abstand nach 1 weiteren Stunde noch nicht über 0,3 K, kommt Stufe 2 dazu.
+3. Sobald das Fenster offen ist oder der Abstand über 0,3 K liegt, gilt wieder der alte Sollwert.
+
+| Einstellung                 | Startwert |
+| --------------------------- | --------- |
+| Stufe 1                     | 1 °C      |
+| Stufe 2, 0 schaltet sie aus | 1 °C      |
+| Höchster Sollwert           | 22 °C     |
+
+- Verstellst du oder ein Zeitplan das Thermostat in dieser Zeit, bleibt dieser Sollwert.
+- Der alte Sollwert übersteht einen Neustart. Er gilt auch wieder, wenn die Sensoren 1 Stunde ausfallen oder du das Thermostat, den Raum oder die Integration entfernst.
+- Ein ausgeschaltetes Thermostat bleibt unberührt. Jedes Thermostat kann nur zu einem Raum gehören.
+- Ist der Raum schon deutlich wärmer als der Sollwert, springt die Heizung durch das Anheben eventuell nicht an.
+- Heizen entfernt keine Feuchtigkeit. Es verschafft nur Zeit bis zum nächsten Lüften.
+
 ### So wird gerechnet
 
 ```text
@@ -197,6 +237,8 @@ Kondensationsabstand = kälteste Stelle - Taupunkt innen
 ```
 
 Der Faktor nimmt an, dass der Fensterrand weniger warme Luft abbekommt als die Scheibenmitte. Die kälteste Stelle wird nie wärmer als der Raum angenommen. Der Taupunkt wird mit der Magnus-Formel berechnet.
+
+Bewertet wird nur das Fenster. Bei sehr guten Fenstern kann eine Außenwandecke kälter sein, und dort kann Schimmel entstehen, obwohl das Fenster trocken bleibt.
 
 Die Ergebnisse sind Schätzwerte. Sie ersetzen keine fachliche Beurteilung von Feuchte- oder Schimmelschäden.
 

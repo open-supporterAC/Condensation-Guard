@@ -39,12 +39,10 @@
         "title": "Thresholds for all rooms",
         "data": {
           "min_margin": "Recommend ventilating below condensation margin",
-          "max_humidity": "Recommend ventilating above relative humidity",
           "min_drying": "Outdoor air must be absolutely drier by"
         },
         "data_description": {
           "min_margin": "Distance of the coldest spot to the dew point. A higher value warns earlier.",
-          "max_humidity": "Above this room humidity, ventilation is recommended even without a condensation risk.",
           "min_drying": "How much less water the outdoor air must contain for ventilation to help."
         }
       }
@@ -67,16 +65,31 @@
             "window": "Window contact (optional)",
             "glazing": "Window U-value in W/(m²K)",
             "u_value": "Custom U-value",
-            "min_margin": "Recommend ventilating below condensation margin",
-            "max_humidity": "Recommend ventilating above relative humidity"
+            "min_margin": "Recommend ventilating below condensation margin"
           },
           "data_description": {
             "temperature": "Temperature sensor in the room.",
             "humidity": "Humidity sensor in the room, ideally the same device as for the temperature.",
             "window": "While the window is open, the room climate shows “Ventilating”.",
             "min_margin": "Global value: {min_margin} K. Distance in kelvin (K) to the condensation limit.",
-            "max_humidity": "Global value: {max_humidity} %. Limit for the ventilation recommendation, even without a condensation risk.",
             "u_value": "Only for “Custom value”."
+          },
+          "sections": {
+            "heating": {
+              "name": "Raise the heating (optional)",
+              "description": "Buys time when nobody can ventilate: if the condensation margin stays below 0 K for 1 hour with the window closed, the setpoint is raised by stage 1. If that is not enough after 1 more hour, stage 2 is added. As soon as the window is open or the margin is above 0.3 K, the old setpoint applies again.",
+              "data": {
+                "thermostat": "Thermostat",
+                "raise_1": "Stage 1: raise the setpoint by",
+                "raise_2": "Stage 2: raise additionally by",
+                "max_temperature": "Highest setpoint"
+              },
+              "data_description": {
+                "thermostat": "Leave empty to never raise the heating.",
+                "raise_2": "0 turns the second stage off.",
+                "max_temperature": "The setpoint is never raised above this."
+              }
+            }
           }
         },
         "reconfigure": {
@@ -88,16 +101,31 @@
             "window": "Window contact (optional)",
             "glazing": "Window U-value in W/(m²K)",
             "u_value": "Custom U-value",
-            "min_margin": "Recommend ventilating below condensation margin",
-            "max_humidity": "Recommend ventilating above relative humidity"
+            "min_margin": "Recommend ventilating below condensation margin"
           },
           "data_description": {
             "temperature": "Temperature sensor in the room.",
             "humidity": "Humidity sensor in the room, ideally the same device as for the temperature.",
             "window": "While the window is open, the room climate shows “Ventilating”.",
             "min_margin": "Global value: {min_margin} K. Distance in kelvin (K) to the condensation limit.",
-            "max_humidity": "Global value: {max_humidity} %. Limit for the ventilation recommendation, even without a condensation risk.",
             "u_value": "Only for “Custom value”."
+          },
+          "sections": {
+            "heating": {
+              "name": "Raise the heating (optional)",
+              "description": "Buys time when nobody can ventilate: if the condensation margin stays below 0 K for 1 hour with the window closed, the setpoint is raised by stage 1. If that is not enough after 1 more hour, stage 2 is added. As soon as the window is open or the margin is above 0.3 K, the old setpoint applies again.",
+              "data": {
+                "thermostat": "Thermostat",
+                "raise_1": "Stage 1: raise the setpoint by",
+                "raise_2": "Stage 2: raise additionally by",
+                "max_temperature": "Highest setpoint"
+              },
+              "data_description": {
+                "thermostat": "Leave empty to never raise the heating.",
+                "raise_2": "0 turns the second stage off.",
+                "max_temperature": "The setpoint is never raised above this."
+              }
+            }
           }
         }
       },
@@ -106,7 +134,8 @@
       },
       "error": {
         "u_value_missing": "Please enter a U-value.",
-        "u_value_not_selected": "Select “Custom value” above or clear this field."
+        "u_value_not_selected": "Select “Custom value” above or clear this field.",
+        "thermostat_in_use": "This thermostat is already raised in another room."
       }
     }
   },
@@ -135,7 +164,6 @@
           "ok": "OK",
           "ventilate": "Ventilation recommended",
           "risk_ventilation_useless": "Condensation risk, ventilating will not help",
-          "humid_ventilation_useless": "Humidity high, ventilating will not help",
           "condensation": "Condensation!",
           "ventilating": "Ventilating"
         }
@@ -150,6 +178,20 @@
     "binary_sensor": {
       "ventilation_helps": {
         "name": "Ventilation worthwhile"
+      },
+      "heating_raised": {
+        "name": "Heating raised",
+        "state_attributes": {
+          "stage": {
+            "name": "Stage"
+          },
+          "normal_setpoint": {
+            "name": "Normal setpoint"
+          },
+          "raised_setpoint": {
+            "name": "Raised setpoint"
+          }
+        }
       }
     }
   }

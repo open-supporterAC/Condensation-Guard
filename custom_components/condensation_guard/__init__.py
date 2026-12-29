@@ -12,6 +12,9 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN
+from .heating import HeatingControl, async_restore_all, async_setup_heating
+
+type CondensationGuardConfigEntry = ConfigEntry[dict[str, HeatingControl]]
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -29,8 +32,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: CondensationGuardConfigEntry) -> bool:
     """Set up the integration from a config entry."""
+    entry.runtime_data = await async_setup_heating(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Reload when options change or rooms are added, changed or removed
     entry.async_on_unload(entry.add_update_listener(_async_reload))
@@ -39,7 +43,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded and entry.disabled_by:
+        await async_restore_all(hass, entry)
+    return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Leave no raised setpoint and no file behind."""
+    await (await async_restore_all(hass, entry)).async_remove()
 
 
 async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:

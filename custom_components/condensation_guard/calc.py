@@ -15,7 +15,6 @@ class Assessment(StrEnum):
     OK = "ok"
     VENTILATE = "ventilate"
     RISK_VENTILATION_USELESS = "risk_ventilation_useless"
-    HUMID_VENTILATION_USELESS = "humid_ventilation_useless"
     CONDENSATION = "condensation"
     VENTILATING = "ventilating"
 
@@ -25,7 +24,6 @@ class Thresholds:
     """Limits that trigger a ventilation recommendation."""
 
     min_margin: float = 1.5
-    max_humidity: float = 60.0
     min_drying: float = 1.0
 
 
@@ -82,7 +80,6 @@ def ventilation_helps(
 def assess(
     *,
     margin: float,
-    humidity: float,
     helps: bool,
     window_open: bool,
     thresholds: Thresholds,
@@ -92,9 +89,13 @@ def assess(
         return Assessment.VENTILATING
     if margin <= 0:
         return Assessment.CONDENSATION
-    near_dew_point = margin < thresholds.min_margin
-    if not near_dew_point and humidity <= thresholds.max_humidity:
+    if margin >= thresholds.min_margin:
         return Assessment.OK
-    if helps:
-        return Assessment.VENTILATE
-    return Assessment.RISK_VENTILATION_USELESS if near_dew_point else Assessment.HUMID_VENTILATION_USELESS
+    return Assessment.VENTILATE if helps else Assessment.RISK_VENTILATION_USELESS
+
+
+def raised_setpoint(setpoint: float, difference: float, maximum: float, step: float) -> float | None:
+    """Return the raised setpoint on the thermostat's steps, or None if the maximum leaves no room."""
+    # The small addition keeps 20.0 / 0.1 from being rounded down to 199 steps
+    raised = round(math.floor(min(setpoint + difference, maximum) / step + 1e-6) * step, 2)
+    return raised if raised > setpoint else None

@@ -46,10 +46,9 @@ class CalcTest(unittest.TestCase):
         self.assertFalse(calc.ventilation_helps(20, 50, 25, 70, 1))
 
     def test_assessment_order(self) -> None:
-        def state(margin, humidity=50, helps=True, window_open=False):
+        def state(margin, helps=True, window_open=False):
             return calc.assess(
                 margin=margin,
-                humidity=humidity,
                 helps=helps,
                 window_open=window_open,
                 thresholds=calc.Thresholds(),
@@ -58,10 +57,19 @@ class CalcTest(unittest.TestCase):
         self.assertEqual(state(-1, window_open=True), calc.Assessment.VENTILATING)
         self.assertEqual(state(0, helps=False), calc.Assessment.CONDENSATION)
         self.assertEqual(state(1.4), calc.Assessment.VENTILATE)
-        self.assertEqual(state(5, humidity=61), calc.Assessment.VENTILATE)
         self.assertEqual(state(1, helps=False), calc.Assessment.RISK_VENTILATION_USELESS)
-        self.assertEqual(state(5, humidity=65, helps=False), calc.Assessment.HUMID_VENTILATION_USELESS)
-        self.assertEqual(state(1.5, humidity=60), calc.Assessment.OK)
+        self.assertEqual(state(1.5, helps=False), calc.Assessment.OK)
+
+    def test_raised_setpoint(self) -> None:
+        for arguments, expected in (
+            ((19.5, 1, 22, 0.5), 20.5),
+            ((19.5, 2, 21, 0.5), 21),
+            ((19.3, 1, 22, 0.5), 20),
+            ((19, 1, 22, 0.1), 20),
+            ((22, 1, 22, 0.5), None),
+            ((23, 1, 22, 0.5), None),
+        ):
+            self.assertEqual(calc.raised_setpoint(*arguments), expected)
 
 
 if __name__ == "__main__":

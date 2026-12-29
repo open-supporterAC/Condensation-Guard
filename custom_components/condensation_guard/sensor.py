@@ -93,10 +93,10 @@ class MarginSensor(MeasurementSensor):
     _attr_native_unit_of_measurement = UnitOfTemperature.KELVIN
 
     def _update(self) -> None:
-        indoor, outdoor = self._indoor(), self._outdoor()
-        self._attr_available = indoor is not None and outdoor is not None
-        if indoor and outdoor:
-            self._attr_native_value = round(condensation_margin(*indoor, outdoor[0], self._factor), 2)
+        margin = self._margin()
+        self._attr_available = margin is not None
+        if margin is not None:
+            self._attr_native_value = round(margin, 2)
 
 
 class RoomClimateSensor(ClimateEntity, SensorEntity):
@@ -137,7 +137,6 @@ class RoomClimateSensor(ClimateEntity, SensorEntity):
             thresholds = self._thresholds
             self._attr_native_value = assess(
                 margin=condensation_margin(*indoor, outdoor[0], self._factor),
-                humidity=indoor[1],
                 helps=ventilation_helps(*indoor, *outdoor, thresholds.min_drying),
                 window_open=False,
                 thresholds=thresholds,

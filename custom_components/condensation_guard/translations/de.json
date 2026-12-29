@@ -39,12 +39,10 @@
         "title": "Schwellen für alle Räume",
         "data": {
           "min_margin": "Lüften empfehlen unter Kondensationsabstand",
-          "max_humidity": "Lüften empfehlen über relativer Feuchte",
           "min_drying": "Außenluft muss absolut trockener sein um"
         },
         "data_description": {
           "min_margin": "Abstand der kältesten Stelle zum Taupunkt. Größer warnt früher.",
-          "max_humidity": "Ab dieser Raumfeuchte wird Lüften empfohlen, auch ohne Kondensationsgefahr.",
           "min_drying": "So viel weniger Wasser muss die Außenluft enthalten, damit Lüften hilft."
         }
       }
@@ -67,16 +65,31 @@
             "window": "Fensterkontakt (optional)",
             "glazing": "U-Wert des Fensters in W/(m²K)",
             "u_value": "Eigener U-Wert",
-            "min_margin": "Lüften empfehlen unter Kondensationsabstand",
-            "max_humidity": "Lüften empfehlen über relativer Feuchte"
+            "min_margin": "Lüften empfehlen unter Kondensationsabstand"
           },
           "data_description": {
             "temperature": "Temperatursensor im Raum.",
             "humidity": "Feuchtesensor im Raum, am besten derselbe wie für die Temperatur.",
             "window": "Bei offenem Fenster zeigt das Raumklima „Lüftet gerade“.",
             "min_margin": "Globaler Wert: {min_margin} K. Abstand in Kelvin (K) zur Kondensationsgrenze.",
-            "max_humidity": "Globaler Wert: {max_humidity} %. Grenze für die Lüftungsempfehlung, auch ohne Kondensationsgefahr.",
             "u_value": "Nur bei „Eigener Wert“."
+          },
+          "sections": {
+            "heating": {
+              "name": "Heizung anheben (optional)",
+              "description": "Verschafft Zeit, wenn niemand lüften kann: Liegt der Kondensationsabstand 1 Stunde unter 0 K und das Fenster war zu, wird der Sollwert um Stufe 1 angehoben. Reicht das nach 1 weiteren Stunde nicht, kommt Stufe 2 dazu. Sobald das Fenster offen ist oder der Abstand über 0,3 K liegt, gilt wieder der alte Sollwert.",
+              "data": {
+                "thermostat": "Thermostat",
+                "raise_1": "Stufe 1: Sollwert anheben um",
+                "raise_2": "Stufe 2: zusätzlich anheben um",
+                "max_temperature": "Höchster Sollwert"
+              },
+              "data_description": {
+                "thermostat": "Leer lassen, um die Heizung nicht anzuheben.",
+                "raise_2": "0 schaltet die zweite Stufe aus.",
+                "max_temperature": "Darüber wird nie angehoben."
+              }
+            }
           }
         },
         "reconfigure": {
@@ -88,16 +101,31 @@
             "window": "Fensterkontakt (optional)",
             "glazing": "U-Wert des Fensters in W/(m²K)",
             "u_value": "Eigener U-Wert",
-            "min_margin": "Lüften empfehlen unter Kondensationsabstand",
-            "max_humidity": "Lüften empfehlen über relativer Feuchte"
+            "min_margin": "Lüften empfehlen unter Kondensationsabstand"
           },
           "data_description": {
             "temperature": "Temperatursensor im Raum.",
             "humidity": "Feuchtesensor im Raum, am besten derselbe wie für die Temperatur.",
             "window": "Bei offenem Fenster zeigt das Raumklima „Lüftet gerade“.",
             "min_margin": "Globaler Wert: {min_margin} K. Abstand in Kelvin (K) zur Kondensationsgrenze.",
-            "max_humidity": "Globaler Wert: {max_humidity} %. Grenze für die Lüftungsempfehlung, auch ohne Kondensationsgefahr.",
             "u_value": "Nur bei „Eigener Wert“."
+          },
+          "sections": {
+            "heating": {
+              "name": "Heizung anheben (optional)",
+              "description": "Verschafft Zeit, wenn niemand lüften kann: Liegt der Kondensationsabstand 1 Stunde unter 0 K und das Fenster war zu, wird der Sollwert um Stufe 1 angehoben. Reicht das nach 1 weiteren Stunde nicht, kommt Stufe 2 dazu. Sobald das Fenster offen ist oder der Abstand über 0,3 K liegt, gilt wieder der alte Sollwert.",
+              "data": {
+                "thermostat": "Thermostat",
+                "raise_1": "Stufe 1: Sollwert anheben um",
+                "raise_2": "Stufe 2: zusätzlich anheben um",
+                "max_temperature": "Höchster Sollwert"
+              },
+              "data_description": {
+                "thermostat": "Leer lassen, um die Heizung nicht anzuheben.",
+                "raise_2": "0 schaltet die zweite Stufe aus.",
+                "max_temperature": "Darüber wird nie angehoben."
+              }
+            }
           }
         }
       },
@@ -106,7 +134,8 @@
       },
       "error": {
         "u_value_missing": "Bitte einen U-Wert eintragen.",
-        "u_value_not_selected": "Wähle oben „Eigener Wert“ oder leere dieses Feld."
+        "u_value_not_selected": "Wähle oben „Eigener Wert“ oder leere dieses Feld.",
+        "thermostat_in_use": "Dieses Thermostat wird schon in einem anderen Raum angehoben."
       }
     }
   },
@@ -135,7 +164,6 @@
           "ok": "OK",
           "ventilate": "Lüften empfohlen",
           "risk_ventilation_useless": "Kondensationsgefahr, Lüften hilft nicht",
-          "humid_ventilation_useless": "Feuchte hoch, Lüften hilft nicht",
           "condensation": "Kondensation!",
           "ventilating": "Lüftet gerade"
         }
@@ -150,6 +178,20 @@
     "binary_sensor": {
       "ventilation_helps": {
         "name": "Lüften lohnt sich"
+      },
+      "heating_raised": {
+        "name": "Heizung angehoben",
+        "state_attributes": {
+          "stage": {
+            "name": "Stufe"
+          },
+          "normal_setpoint": {
+            "name": "Normaler Sollwert"
+          },
+          "raised_setpoint": {
+            "name": "Angehobener Sollwert"
+          }
+        }
       }
     }
   }
